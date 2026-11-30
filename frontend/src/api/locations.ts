@@ -1,5 +1,5 @@
 import { err, type AppError, type Result } from "@/types";
-import { type Location, type LocationCreate } from "../models/Location";
+import { type Location, type LocationCreate } from "../models/locations";
 import { resolve } from "@/utils";
 
 export default async function getLocation(

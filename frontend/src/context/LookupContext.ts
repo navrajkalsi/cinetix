@@ -1,7 +1,7 @@
 import { createContext } from "react";
-import type { Movie } from "../models/Movie";
-import type { Location } from "../models/Location";
-import type { Format } from "../models/Format";
+import type { Movie } from "../models/movies";
+import type { Location } from "../models/locations";
+import type { Format } from "../models/formats";
 
 export interface Lookups {
   movies: Map<number, Movie>;

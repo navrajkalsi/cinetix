@@ -24,10 +24,10 @@ import {
   SidebarIcon,
 } from "lucide-react";
 import useLookupArrays from "@/hooks/useLookupArrays";
-import type { Movie } from "@/models/Movie";
-import type { Location } from "@/models/Location";
+import type { Movie } from "@/models/movies";
+import type { Location } from "@/models/locations";
 import FiltersCombobox from "./FiltersCombobox";
-import type { Format } from "@/models/Format";
+import type { Format } from "@/models/formats";
 import FiltersSelect from "./FiltersSelect";
 import FiltersYearInput from "./FiltersYearInput";
 import { useLoaderFilters, type LoaderData } from "@/loaders";
@@ -142,7 +142,7 @@ export default function FiltersSidebar({ current }: Props) {
 
       <Dialog open={statsOpen} onOpenChange={setStatsOpen}>
         <DialogContent
-          className="flex items-center justify-center w-1/2 h-3/5 sm:max-w-full bg-transparent"
+          className="flex items-center justify-center w-1/2 h-3/5 sm:max-w-full bg-transparent p-0"
           showCloseButton={false}
         >
           <Stats />

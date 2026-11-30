@@ -1,4 +1,4 @@
-import type { Booking, BookingComplete } from "../models/Booking";
+import type { Booking, BookingComplete } from "../models/bookings";
 import useBookingComplete from "./useBookingCompelete";
 
 export default function useBookingCompletes(

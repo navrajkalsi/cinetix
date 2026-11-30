@@ -1,4 +1,4 @@
-import type { StatsFull } from "@/models/Stats";
+import type { StatsFull } from "@/models/stats";
 import { type JSX } from "react";
 import {
   Card,
@@ -79,8 +79,8 @@ export default function Stats() {
           </CarouselItem>
         ))}
       </CarouselContent>
-      <CarouselPrevious />
-      <CarouselNext />
+      <CarouselPrevious size="icon-lg" variant="secondary" />
+      <CarouselNext size="icon-lg" variant="secondary" />
     </Carousel>
   );
 }

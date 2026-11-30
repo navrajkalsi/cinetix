@@ -1,10 +1,10 @@
 // Provides a layout for displaying details of a specific movie, location or format.
 // Displays the matching bookings for the entity.
 
-import type { Booking } from "@/models/Booking";
-import type { Format } from "@/models/Format";
-import type { Movie } from "@/models/Movie";
-import type { Location } from "@/models/Location";
+import type { Booking } from "@/models/bookings";
+import type { Format } from "@/models/formats";
+import type { Movie } from "@/models/movies";
+import type { Location } from "@/models/locations";
 import { Link, useLoaderData } from "react-router";
 import useLookupsContext from "@/hooks/useLookupsContext";
 import type { Lookups } from "@/context/LookupContext";

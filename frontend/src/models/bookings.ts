@@ -1,6 +1,6 @@
-import type { Format } from "./Format";
-import type { Location } from "./Location";
-import { type Movie } from "./Movie";
+import type { Format } from "./formats";
+import type { Location } from "./locations";
+import { type Movie } from "./movies";
 
 // Model with common fields for all booking models.
 interface BookingBase {
@@ -28,4 +28,13 @@ export interface BookingComplete extends Booking {
   movie: Movie;
   location: Location;
   format: Format;
+}
+
+// params for fetching bookings
+export interface BookingsParams {
+  year?: number;
+  movieId?: number;
+  locationId?: number;
+  formatId?: number;
+  includeFuture?: boolean;
 }

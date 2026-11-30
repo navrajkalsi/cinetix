@@ -1,7 +1,7 @@
-import type { Booking } from "../models/Booking";
-import type { Format } from "../models/Format";
-import type { Location } from "../models/Location";
-import type { Movie } from "../models/Movie";
+import type { Booking } from "../models/bookings";
+import type { Format } from "../models/formats";
+import type { Location } from "../models/locations";
+import type { Movie } from "../models/movies";
 import useFormat from "./useFormat";
 import useLocation from "./useLocation";
 import useMovie from "./useMovie";

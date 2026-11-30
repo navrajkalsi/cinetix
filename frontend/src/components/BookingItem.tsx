@@ -1,5 +1,5 @@
 import useBookingComplete from "@/hooks/useBookingCompelete";
-import type { Booking } from "@/models/Booking";
+import type { Booking } from "@/models/bookings";
 import { Link } from "react-router";
 import {
   ArmchairIcon,

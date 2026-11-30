@@ -1,4 +1,4 @@
-import type { Location } from "../models/Location";
+import type { Location } from "../models/locations";
 import useLookupsContext from "./useLookupsContext";
 
 export default function useLocation(id: number): Location {

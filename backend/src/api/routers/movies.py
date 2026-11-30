@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException, Query
 
 from api.dependencies import SessionDep
 from api.models.movies import MovieCreate, MovieRead
-from api.operations.movies import create_movie, read_movie, read_movies
+from api.operations.movies import create_movie, movie_posters, read_movie, read_movies
 from tmdb.client import search_movie_matches
 
 router = APIRouter(
@@ -27,6 +27,16 @@ def get_movie_matches(
     """
 
     return search_movie_matches(search_term)
+
+
+@router.get("/posters")
+def get_posters(
+    session: SessionDep,
+    max_count: int = 50,
+) -> Sequence[str]:
+    """Returns a list of at most `max_count` posters urls."""
+
+    return movie_posters(max_count, session)
 
 
 @router.get("/{id}")

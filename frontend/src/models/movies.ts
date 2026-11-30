@@ -16,4 +16,4 @@ export interface Movie extends MovieBase {
 }
 
 // Model for creating a new movie in the database from user input
-export interface MovieCreate extends MovieBase { }
+export interface MovieCreate extends MovieBase {}

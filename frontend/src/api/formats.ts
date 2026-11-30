@@ -1,4 +1,4 @@
-import { type Format } from "../models/Format";
+import { type Format } from "../models/formats";
 
 export default async function getFormat(
   id: number,

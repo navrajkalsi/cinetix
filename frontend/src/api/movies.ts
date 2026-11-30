@@ -1,43 +1,23 @@
 import { err, type AppError, type Result } from "@/types";
-import { type Movie, type MovieCreate } from "../models/Movie";
+import { type Movie, type MovieCreate } from "../models/movies";
 import { resolve } from "@/utils";
 
 export async function getMovie(
   id: number,
   signal?: AbortSignal,
 ): Promise<Movie> {
-  const response = await fetch(`/api/movies/${id}`, { signal });
-
-  if (!response.ok) {
-    throw new Error(`Failed to fetch movie: ${response.statusText}`);
-  }
-
-  return response.json();
+  return moviesAPI.getMovie(id, signal);
 }
 
 export async function getMovies(signal?: AbortSignal): Promise<Movie[]> {
-  const response = await fetch(`/api/movies/`, { signal });
-
-  if (!response.ok) {
-    throw new Error(`Failed to fetch movies: ${response.statusText}`);
-  }
-
-  return response.json();
+  return moviesAPI.getMovies(signal);
 }
 
 export async function getMovieMatches(
   searchTerm: string,
   signal?: AbortSignal,
 ): Promise<MovieCreate[]> {
-  const response = await fetch(`/api/movies/search?search_term=${searchTerm}`, {
-    signal,
-  });
-
-  if (!response.ok) {
-    throw new Error(`Failed to fetch movie matches: ${response.statusText}`);
-  }
-
-  return response.json();
+  return moviesAPI.getMovieMatches(searchTerm, signal);
 }
 
 export async function postMovie(model: MovieCreate) {
@@ -83,3 +63,43 @@ export async function fetchExternalMovies(
 
   return [error, null];
 }
+
+export const moviesAPI = {
+  getMovies: async (signal?: AbortSignal): Promise<Movie[]> => {
+    const response = await fetch(`/api/movies/`, { signal });
+    if (!response.ok) {
+      throw new Error(`Failed to fetch movies: ${response.statusText}`);
+    }
+    return await response.json();
+  },
+
+  getMovie: async (id: number, signal?: AbortSignal): Promise<Movie> => {
+    const response = await fetch(`/api/movies/${id}`, { signal });
+    if (!response.ok) {
+      throw new Error(`Failed to fetch movie: ${response.statusText}`);
+    }
+    return await response.json();
+  },
+
+  getMovieMatches: async (
+    searchTerm: string,
+    signal?: AbortSignal,
+  ): Promise<MovieCreate[]> => {
+    const params = new URLSearchParams({ search_term: searchTerm });
+    const response = await fetch("/api/movies/search?" + params, {
+      signal,
+    });
+    if (!response.ok) {
+      throw new Error(`Failed to fetch movie matches: ${response.statusText}`);
+    }
+    return await response.json();
+  },
+
+  getPosters: async (signal?: AbortSignal): Promise<string[]> => {
+    const response = await fetch("/api/movies/posters", { signal });
+    if (!response.ok) {
+      throw new Error(`Failed to fetch movie posters: ${response.statusText}`);
+    }
+    return await response.json();
+  },
+};

@@ -1,4 +1,4 @@
-import type { BookingComplete } from "@/models/Booking";
+import type { BookingComplete } from "@/models/bookings";
 import { Link, useNavigate } from "react-router";
 import { Card, CardContent } from "./ui/card";
 import { Item, ItemDescription, ItemTitle } from "./ui/item";
@@ -40,6 +40,7 @@ function getItem(title: string, description: string, link?: string) {
           <Link
             to={link}
             className="link inline-flex items-center justify-end flex-wrap gap-2 text-base/relaxed"
+            onClick={(e) => e.stopPropagation()}
           >
             {title} <Link2Icon className="size-4" />
           </Link>

@@ -1,4 +1,4 @@
-import type { Format } from "@/models/Format";
+import type { Format } from "@/models/formats";
 import {
   Select,
   SelectContent,

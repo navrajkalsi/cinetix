@@ -1,6 +1,8 @@
 from collections.abc import Sequence
+from random import shuffle
 
 from sqlmodel import select
+from sqlmodel.sql.expression import col
 
 from api.dependencies import SessionDep
 from api.models.movies import Movie, MovieCreate, MovieRead
@@ -65,3 +67,17 @@ def create_movie(model: MovieCreate, session: SessionDep) -> MovieRead:
     session.refresh(movie)  # fetch the movie with id filled
 
     return MovieRead.model_validate(movie)
+
+
+def movie_posters(max_count: int, session: SessionDep) -> Sequence[str]:
+    """Returns a list of at most `max_count` posters urls from the movie table."""
+
+    statement = select(Movie.poster_path).where(col(Movie.poster_path).is_not(None))
+    posters = [poster[0] for poster in session.execute(statement).all()]
+
+    if len(posters) <= max_count:  # nothing to remove
+        return posters
+
+    # reduce the count, but randomize
+    shuffle(posters)
+    return posters[:max_count]

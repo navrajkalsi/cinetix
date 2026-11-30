@@ -8,7 +8,7 @@ import {
   type Filters,
 } from "./filters";
 import { getBooking, getBookings } from "./api/bookings";
-import type { Booking } from "./models/Booking";
+import type { Booking } from "./models/bookings";
 import type { BookingsData } from "./pages/bookings/Bookings";
 import type { BookingData } from "./pages/bookings/Booking";
 import type {
@@ -16,7 +16,7 @@ import type {
   LocationData,
   MovieData,
 } from "./layouts/DetailsLayout";
-import type { Stats } from "./models/Stats";
+import type { Stats } from "./models/stats";
 
 export type LoaderData =
   | {

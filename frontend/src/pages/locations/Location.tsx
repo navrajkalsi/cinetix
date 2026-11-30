@@ -2,7 +2,7 @@ import { Link, useLoaderData } from "react-router";
 import "./Location.css";
 import CardLandscape from "../../components/CardLandscape";
 import useLocation from "../../hooks/useLocation";
-import type { Booking } from "../../models/Booking";
+import type { Booking } from "../../models/bookings";
 import useBookingCompletes from "../../hooks/useBookingCompletes";
 
 const mapsApiKey = "AIzaSyBXmTWlDVPBKtxFm2pejH0CII8jGJZ6vvU";

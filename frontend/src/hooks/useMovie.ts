@@ -1,4 +1,4 @@
-import type { Movie } from "../models/Movie";
+import type { Movie } from "../models/movies";
 import useLookupsContext from "./useLookupsContext";
 
 export default function useMovie(id: number): Movie {

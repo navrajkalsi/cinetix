@@ -14,7 +14,7 @@ import {
 import { Fragment, useEffect, useMemo, useState, type Ref } from "react";
 import { Spinner } from "./ui/spinner";
 import { Button } from "./ui/button";
-import type { LocationCreate } from "@/models/Location";
+import type { LocationCreate } from "@/models/locations";
 import { fetchExternalLocations } from "@/api/locations";
 import { Item, ItemContent, ItemDescription, ItemTitle } from "./ui/item";
 import { Field, FieldError, FieldLabel } from "./ui/field";

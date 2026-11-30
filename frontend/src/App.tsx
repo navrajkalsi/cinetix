@@ -1,5 +1,7 @@
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 import BookingNew from "./pages/bookings/BookingNew";
+import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { LookupsProvider } from "./context/LookupProvider";
 import BookingPage from "./pages/bookings/Booking";
 import Details from "./layouts/DetailsLayout";
@@ -14,17 +16,43 @@ import {
 } from "./loaders";
 import Backdrop from "./components/Backdrop";
 import ListLayout from "./layouts/ListLayout";
+import Login from "./pages/Login";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import PosterHallLayout from "./layouts/PosterHallLayout";
 
-export type Page = "bookings" | "movie" | "location" | "format";
+// TODO add cache invalidation for bookings
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { gcTime: Infinity, staleTime: Infinity } },
+});
+const persister = createAsyncStoragePersister({
+  storage: window.localStorage,
+  key: "cinetix",
+});
 
 const router = createBrowserRouter([
+  {
+    path: "login",
+    element: (
+      <PersistQueryClientProvider
+        client={queryClient}
+        persistOptions={{ persister, maxAge: Infinity }}
+      >
+        <PosterHallLayout>
+          <Login />
+        </PosterHallLayout>
+      </PersistQueryClientProvider>
+    ),
+  },
+
   {
     // provide the child routes filters and lookups
     path: "/",
     element: (
-      <LookupsProvider>
-        <FiltersLayout />
-      </LookupsProvider>
+      <QueryClientProvider client={queryClient}>
+        <LookupsProvider>
+          <FiltersLayout />
+        </LookupsProvider>
+      </QueryClientProvider>
     ),
     children: [
       // redirect root to bookings

@@ -1,6 +1,6 @@
-import type { Movie } from "../models/Movie";
-import type { Location } from "../models/Location";
-import type { Format } from "../models/Format";
+import type { Movie } from "../models/movies";
+import type { Location } from "../models/locations";
+import type { Format } from "../models/formats";
 import useLookupsContext from "./useLookupsContext";
 import { useMemo } from "react";
 

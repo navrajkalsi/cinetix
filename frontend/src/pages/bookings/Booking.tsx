@@ -24,7 +24,6 @@ import {
   Clock2Icon,
   IdCardIcon,
   Link2Icon,
-  PenIcon,
   ReceiptIcon,
   TrashIcon,
   type LucideIcon,
@@ -35,7 +34,7 @@ export type BookingData = Extract<LoaderData, { path: "booking" }>;
 
 function getCardItem(title: string, description: string, Icon: LucideIcon) {
   return (
-    <Item variant="outline">
+    <Item variant="outline" className="h-fit">
       <ItemMedia variant="icon">
         <Icon />
       </ItemMedia>
@@ -57,7 +56,7 @@ function getHeaderLink(data: string, link: string) {
   return (
     <Link
       to={link}
-      className="link w-full inline-flex justify-center items-center gap-2.5 text-5xl"
+      className="link w-fit inline-flex justify-center items-center gap-2.5 text-5xl font-semibold text-center"
     >
       {data} <Link2Icon className="size-6" />
     </Link>
@@ -73,18 +72,17 @@ export default function Booking() {
   const format = complete.format;
 
   return (
-    <div className="w-full h-full flex flex-row justify-center items-center p-24 gap-24">
-      <Card className="h-full w-full [--card-spacing:--spacing(12)] rounded-10xl overflow-x-auto">
-        <CardHeader>
-          <CardTitle className="flex flex-col gap-12">
-            {getHeaderLink(movie.name, `/movies/${movie.id}`)}
-            {getHeaderLink(location.name, `/locations/${location.id}`)}
-            {getHeaderLink(format.name, `/formats/${format.id}`)}
-          </CardTitle>
-        </CardHeader>
+    <div className="size-full flex p-12 gap-12">
+      <div className="size-full rounded-10xl bg-foreground/5 backdrop-blur-sm p-10 gap-8 flex flex-col">
+        <div className="font-heading flex flex-col gap-12 items-center justify-evenly">
+          {getHeaderLink(movie.name, `/movies/${movie.id}`)}
+          {getHeaderLink(location.name, `/locations/${location.id}`)}
+          {getHeaderLink(format.name, `/formats/${format.id}`)}
+        </div>
 
         <Separator className="h-0.75" />
-        <CardContent className="w-full grid grid-cols-2 gap-5">
+
+        <div className="w-full grid grid-cols-2 gap-8 mb-auto">
           {getCardItem(parseDate(complete.date), "Date", CalendarDaysIcon)}
           {complete.time &&
             getCardItem(parseTime(complete.time), "Time", Clock2Icon)}
@@ -94,24 +92,25 @@ export default function Booking() {
             getCardItem(`$ ${complete.price}`, "Price", ReceiptIcon)}
           {complete.external_id &&
             getCardItem(complete.external_id, "Booking ID", IdCardIcon)}
-        </CardContent>
+        </div>
 
         <Separator className="h-0.75" />
 
-        <CardFooter className="w-full flex flex-row justify-evenly items-center">
-          <Button variant="secondary" className="text-lg">
-            Edit
-            <PenIcon data-icon="inline-end" />
-          </Button>
-          <Button variant="destructive" className="text-lg">
+        <div className="w-full flex justify-evenly items-center">
+          <Button variant="destructive" className="text-xl p-6">
             Delete
-            <TrashIcon data-icon="inline-end" />
+            <TrashIcon data-icon="inline-end" className="size-5" />
           </Button>
-        </CardFooter>
-      </Card>
+        </div>
+      </div>
 
-      <div className="w-fit h-full py-12">
-        <BookingCard booking={complete} contentVisible={false} />
+      <div className="aspect-2/3 max-w-2/5 h-full w-auto flex items-center">
+        <BookingCard
+          booking={complete}
+          contentVisible={false}
+          hoverScale={false}
+          className="w-full h-auto"
+        />
       </div>
     </div>
   );

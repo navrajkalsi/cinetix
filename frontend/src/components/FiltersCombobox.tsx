@@ -1,5 +1,5 @@
-import { type Movie } from "@/models/Movie";
-import { type Location } from "@/models/Location";
+import { type Movie } from "@/models/movies";
+import { type Location } from "@/models/locations";
 import {
   Combobox,
   ComboboxCollection,

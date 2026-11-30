@@ -11,7 +11,11 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import type { Booking, BookingComplete, BookingCreate } from "@/models/Booking";
+import type {
+  Booking,
+  BookingComplete,
+  BookingCreate,
+} from "@/models/bookings";
 import { showErrorToast } from "@/utils";
 import { CheckIcon, PenIcon } from "lucide-react";
 import { useState } from "react";

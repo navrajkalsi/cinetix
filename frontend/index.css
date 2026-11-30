@@ -191,7 +191,7 @@
 }
 
 @utility link {
-  @apply underline-offset-2 decoration-2 hover:underline hover:cursor-pointer;
+  @apply underline-offset-[0.08em] decoration-[0.08em] hover:underline hover:cursor-pointer;
 }
 
 @utility shadow-booking-card {

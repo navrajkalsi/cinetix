@@ -1,5 +1,5 @@
 import useLookupArrays from "@/hooks/useLookupArrays";
-import { type MovieCreate } from "@/models/Movie";
+import { type MovieCreate } from "@/models/movies";
 import {
   Combobox,
   ComboboxCollection,

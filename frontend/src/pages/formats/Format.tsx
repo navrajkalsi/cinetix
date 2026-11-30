@@ -1,7 +1,7 @@
 import { useLoaderData } from "react-router";
 import "./Format.css";
 import CardLandscape from "../../components/CardLandscape";
-import type { Booking } from "../../models/Booking";
+import type { Booking } from "../../models/bookings";
 import useFormat from "../../hooks/useFormat";
 import useBookingCompletes from "../../hooks/useBookingCompletes";
 

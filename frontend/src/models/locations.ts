@@ -11,4 +11,4 @@ export interface Location extends LocationBase {
 }
 
 // Model for creating a new location in the database from user input
-export interface LocationCreate extends LocationBase { }
+export interface LocationCreate extends LocationBase {}

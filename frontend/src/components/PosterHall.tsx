@@ -1,54 +1,27 @@
-import useLookupArrays from "@/hooks/useLookupArrays";
 import { Marquee } from "./ui/marquee";
 import { useEffect, useMemo, useState } from "react";
 import { PauseIcon, PlayIcon } from "lucide-react";
 import { Toggle } from "./ui/toggle";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
-import { shuffle } from "@/utils";
+import { showErrorToast, shuffle } from "@/utils";
+import { useQuery } from "@tanstack/react-query";
+import { moviesQueries } from "@/queries/movies";
 
 const postersPerColumn = 5;
 
-// returns 2/3 aspect ratio card
-// fetches 342px wide version of posters
-function PosterCard({ posterPath }: { posterPath: string | null }) {
-  const [error, setError] = useState(posterPath === null || posterPath === "");
-
-  return (
-    <div
-      className="aspect-2/3 w-full h-auto overflow-hidden rounded-xl opacity-20 hover:opacity-50 duration-300 ease-in-out
-        bg-gray-950/1 hover:bg-gray-950/5
-        dark:bg-gray-50/10 dark:hover:bg-gray-50/15
-    "
-    >
-      {
-        // only show the image on no error
-        !error && (
-          <img
-            aria-hidden
-            className="w-full h-full object-cover"
-            src={`https://image.tmdb.org/t/p/w342${posterPath}`}
-            loading="lazy"
-            decoding="async"
-            onError={() => setError(true)}
-          />
-        )
-      }
-    </div>
-  );
+interface Props {
+  autoScroll?: boolean;
 }
 
 // A netflix style movie posters scrolling vertically for background
 // Scrolling can be stopped with props
-export default function PosterHall({
-  autoScroll = true,
-}: {
-  autoScroll?: boolean;
-}) {
+export default function PosterHall({ autoScroll = true }: Props) {
+  // no need to worry about isFetching here
+  const { isPending, data, error } = useQuery(moviesQueries.posters());
+  const [paused, setPaused] = useState(!autoScroll);
   const [portrait, setPortrait] = useState(
     window.innerWidth < window.innerHeight,
   );
-  const [paused, setPaused] = useState(!autoScroll);
-  const [movies] = useLookupArrays();
 
   useEffect(() => {
     const onResize = () => setPortrait(window.innerWidth < window.innerHeight);
@@ -59,35 +32,25 @@ export default function PosterHall({
   // show less columns in portrait orientation
   const columnCount = portrait ? 4 : 6;
 
+  if (error) showErrorToast(error.message);
+
+  // null filled grid on loading/error
   const columns = useMemo(() => {
-    const paths = shuffle(
-      movies.map((m) => m.poster_path).filter((p): p is string => !!p), // is string, narrows the type down and !!p checks for both null and empty
-      // movies.map((m) => m.poster_path).filter((p) => p !== null && p !== ""), // easier to understand version
+    const paths = isPending || error ? [] : data;
+
+    return shuffle(
+      Array.from({ length: columnCount }, (_, i) =>
+        Array.from({ length: postersPerColumn }, (_, j) =>
+          paths.length
+            ? paths[(i * postersPerColumn + j) % paths.length]
+            : null,
+        ),
+      ),
     );
-
-    // create null elements instead
-    const nullPath = paths.length === 0;
-
-    const ret: (string | null)[][] = [];
-    let current = 0;
-
-    for (let i = 0; i < columnCount; i++) {
-      for (let j = 0; j < postersPerColumn; j++) {
-        if (i >= ret.length) ret.push([]);
-
-        if (nullPath) ret[i].push(null);
-        else {
-          ret[i].push(paths[current]);
-          if (++current >= paths.length) current = 0;
-        }
-      }
-    }
-
-    return ret;
-  }, [columnCount, movies]);
+  }, [columnCount, isPending, error, data]);
 
   return (
-    <div className="absolute flex h-full w-full top-0 left-0 flex-row items-center justify-center overflow-hidden bg-background">
+    <div className="fixed flex size-full top-0 left-0 items-center justify-center overflow-hidden bg-background">
       {columns.map((column, i) => (
         <Marquee
           vertical
@@ -122,6 +85,35 @@ export default function PosterHall({
           <span>Toggle background motion.</span>
         </TooltipContent>
       </Tooltip>
+    </div>
+  );
+}
+
+// returns 2/3 aspect ratio card
+// fetches 342px wide version of posters
+function PosterCard({ posterPath }: { posterPath: string | null }) {
+  const [error, setError] = useState(posterPath === null || posterPath === "");
+
+  return (
+    <div
+      className="aspect-2/3 w-full h-auto overflow-hidden rounded-xl opacity-20 hover:opacity-50 duration-300 ease-in-out
+        bg-gray-950/1 hover:bg-gray-950/5
+        dark:bg-gray-50/10 dark:hover:bg-gray-50/15
+    "
+    >
+      {
+        // only show the image on no error
+        !error && (
+          <img
+            aria-hidden
+            className="w-full h-full object-cover pointer-events-none select-none"
+            src={`https://image.tmdb.org/t/p/w342${posterPath}`}
+            loading="lazy"
+            decoding="async"
+            onError={() => setError(true)}
+          />
+        )
+      }
     </div>
   );
 }

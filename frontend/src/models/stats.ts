@@ -1,6 +1,6 @@
-import type { Format } from "./Format";
-import type { Location } from "./Location";
-import type { Movie } from "./Movie";
+import type { Format } from "./formats";
+import type { Location } from "./locations";
+import type { Movie } from "./movies";
 
 export interface StatsBase {
   year: number | null;

@@ -25,14 +25,14 @@ import {
 import DatePicker from "./DatePicker";
 import TimeInput from "./TimeInput";
 import { postMovie } from "@/api/movies";
-import type { Movie } from "@/models/Movie";
-import type { Location } from "@/models/Location";
+import type { Movie } from "@/models/movies";
+import type { Location } from "@/models/locations";
 import { postLocation } from "@/api/locations";
 import BookingIdInput from "./BookingIdInput";
 import { useEffect, useState } from "react";
 import useLookupArrays from "@/hooks/useLookupArrays";
 import { showErrorToast } from "@/utils";
-import type { BookingComplete } from "@/models/Booking";
+import type { BookingComplete } from "@/models/bookings";
 import { Spinner } from "./ui/spinner";
 
 // allows upto 3 upper or lowercase letters, followed by optional '-', and upto 3 digits per seat

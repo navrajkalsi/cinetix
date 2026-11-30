@@ -1,4 +1,4 @@
-import type { Booking, BookingComplete } from "../models/Booking";
+import type { Booking, BookingComplete } from "../models/bookings";
 import useFormat from "./useFormat";
 import useLocation from "./useLocation";
 import useMovie from "./useMovie";

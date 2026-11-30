@@ -1,7 +1,7 @@
 import { Link, useLoaderData } from "react-router";
 import "./Movie.css";
 import CardLandscape from "../../components/CardLandscape";
-import type { Booking } from "../../models/Booking.js";
+import type { Booking } from "../../models/bookings.js";
 import useMovie from "../../hooks/useMovie.js";
 
 export default function Movie() {

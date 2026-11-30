@@ -1,5 +1,5 @@
 import useLookupArrays from "@/hooks/useLookupArrays";
-import type { Format } from "@/models/Format";
+import type { Format } from "@/models/formats";
 import { useState, type Ref } from "react";
 import {
   Select,

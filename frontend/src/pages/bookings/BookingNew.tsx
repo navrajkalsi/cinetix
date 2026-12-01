@@ -55,8 +55,7 @@ export default function BookingNew() {
   }
 
   return (
-    <div className="relative w-full h-full flex justify-center items-center">
-      <PosterHall />
+    <>
       <BookingForm
         onConfirm={handleConfirm}
         disable={activeState.status !== "filling"}
@@ -108,6 +107,6 @@ export default function BookingNew() {
       )}
 
       {activeState.status === "submitting" && <BookingShimmer />}
-    </div>
+    </>
   );
 }

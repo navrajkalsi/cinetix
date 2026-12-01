@@ -17,6 +17,7 @@ import {
 import Backdrop from "./components/Backdrop";
 import ListLayout from "./layouts/ListLayout";
 import Login from "./pages/Login";
+import Signup from "./pages/Signup";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import PosterHallLayout from "./layouts/PosterHallLayout";
 
@@ -39,6 +40,20 @@ const router = createBrowserRouter([
       >
         <PosterHallLayout>
           <Login />
+        </PosterHallLayout>
+      </PersistQueryClientProvider>
+    ),
+  },
+
+  {
+    path: "signup",
+    element: (
+      <PersistQueryClientProvider
+        client={queryClient}
+        persistOptions={{ persister, maxAge: Infinity }}
+      >
+        <PosterHallLayout>
+          <Signup />
         </PosterHallLayout>
       </PersistQueryClientProvider>
     ),

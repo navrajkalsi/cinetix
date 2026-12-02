@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlmodel import Session
 
 from api.operations.seed import seed_formats
-from api.routers import bookings, formats, locations, movies, stats
+from api.routers import auth, bookings, formats, locations, movies, stats
 from config import config
 
 from .database import engine, init_db, remove_db
@@ -51,3 +51,4 @@ app.include_router(movies.router)
 app.include_router(locations.router)
 app.include_router(formats.router)
 app.include_router(stats.router)
+app.include_router(auth.router)

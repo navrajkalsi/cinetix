@@ -16,10 +16,9 @@ import {
 } from "./loaders";
 import Backdrop from "./components/Backdrop";
 import ListLayout from "./layouts/ListLayout";
-import Login from "./pages/Login";
-import Signup from "./pages/Signup";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import PosterHallLayout from "./layouts/PosterHallLayout";
+import SignIn from "./pages/SignIn";
 
 // TODO add cache invalidation for bookings
 const queryClient = new QueryClient({
@@ -32,28 +31,14 @@ const persister = createAsyncStoragePersister({
 
 const router = createBrowserRouter([
   {
-    path: "login",
+    path: "signin",
     element: (
       <PersistQueryClientProvider
         client={queryClient}
         persistOptions={{ persister, maxAge: Infinity }}
       >
         <PosterHallLayout>
-          <Login />
-        </PosterHallLayout>
-      </PersistQueryClientProvider>
-    ),
-  },
-
-  {
-    path: "signup",
-    element: (
-      <PersistQueryClientProvider
-        client={queryClient}
-        persistOptions={{ persister, maxAge: Infinity }}
-      >
-        <PosterHallLayout>
-          <Signup />
+          <SignIn />
         </PosterHallLayout>
       </PersistQueryClientProvider>
     ),

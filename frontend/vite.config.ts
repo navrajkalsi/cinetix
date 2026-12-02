@@ -8,10 +8,13 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./src"),
+      "@": path.resolve(import.meta.dirname, "./src"),
     },
   },
   server: {
+    watch: {
+      usePolling: true,
+    },
     proxy: {
       "/api": {
         target: "http://localhost:8000",
@@ -19,5 +22,10 @@ export default defineConfig({
         rewrite: (path) => path.replace(/^\/api/, ""), // del /api and everything before
       },
     },
+    headers: {
+      // required for Oauth google
+      "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+    },
+    hmr: { overlay: true },
   },
 });

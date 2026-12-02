@@ -28,6 +28,7 @@ class Config(BaseSettings):
     google_maps_api_key: str = Field(
         description="Google Maps API key for validating parsed transaction locations against official Google Maps entries and generating location autocompletes"
     )
+    google_client_secret: str = Field(description="Google OAuth client secret")
 
     # make all attributes immutable
     # also reads vars from '.env', prioritizing env vars

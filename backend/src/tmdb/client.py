@@ -27,7 +27,7 @@ def details_movie(tmdb_id: int) -> DetailsMovie:
         headers=HEADERS,
     )
 
-    response.raise_for_status()  # raises exception for any status code less than 400
+    response.raise_for_status()  # raises exception for any status code more than 400
 
     if response.status_code != 200:
         raise requests.HTTPError(
@@ -66,7 +66,7 @@ def search_movie(name: str) -> SearchMovie | None:
         headers=HEADERS,
     )
 
-    response.raise_for_status()  # raises exception for any status code less than 400
+    response.raise_for_status()  # raises exception for any status code more than 400
 
     if response.status_code != 200:
         raise requests.HTTPError(
@@ -119,7 +119,7 @@ def search_movie_matches(name: str) -> Sequence[MovieCreate]:
         headers=HEADERS,
     )
 
-    response.raise_for_status()  # raises exception for any status code less than 400
+    response.raise_for_status()  # raises exception for any status code more than 400
 
     if response.status_code != 200:
         raise requests.HTTPError(

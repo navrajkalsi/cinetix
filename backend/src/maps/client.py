@@ -37,7 +37,7 @@ def search_place(name: str) -> Place | None:
 
     response = requests.post(url=AUTOCOMPLETE_URL, json=json, headers=HEADERS)
 
-    response.raise_for_status()  # raises exception for any status code less than 400
+    response.raise_for_status()  # raises exception for any status code more than 400
 
     model = Autocomplete.model_validate(response.json())
 
@@ -63,7 +63,7 @@ def search_place_matches(name: str) -> Sequence[LocationCreate]:
 
     response = requests.post(url=AUTOCOMPLETE_URL, json=json, headers=HEADERS)
 
-    response.raise_for_status()  # raises exception for any status code less than 400
+    response.raise_for_status()  # raises exception for any status code more than 400
 
     model = Autocomplete.model_validate(response.json())
 

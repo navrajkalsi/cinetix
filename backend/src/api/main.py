@@ -6,8 +6,8 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlmodel import Session
 
-from api.operations.seed import seed_formats
 from api.routers import auth, bookings, formats, locations, movies, stats
+from api.seed.run import seed_creator, seed_formats
 from config import config
 
 from .database import engine, init_db, remove_db
@@ -25,6 +25,7 @@ async def lifespan(_app: FastAPI):
     init_db()
     with Session(engine) as session:
         seed_formats(session)
+        seed_creator(session)
     yield
     # remove_db()
 

@@ -8,9 +8,10 @@ from api.dependencies import SessionDep
 from api.models.bookings import Booking
 from api.models.movies import Movie
 from api.models.stats import Stats, StatsBase
+from api.models.users import User
 
 
-def generate_stats(year: int | None, session: SessionDep) -> Stats:
+def generate_stats(year: int | None, user: User, session: SessionDep) -> Stats:
     """Returns the user statistics for the provided year or all time."""
 
     # The following single SQL statement gets us the base stats:
@@ -42,6 +43,7 @@ def generate_stats(year: int | None, session: SessionDep) -> Stats:
         )
         .select_from(Booking)
         .join(Movie, isouter=True)
+        .where(col(Booking.user_id) == user.id)
     )
 
     if year:

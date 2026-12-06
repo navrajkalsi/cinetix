@@ -1,5 +1,4 @@
 from datetime import datetime
-import hashlib
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -26,7 +25,8 @@ class GoogleTokens(BaseModel):
 
 # Users may register for Google Accounts without using Gmail or Google Workspace. When email does not contain a @gmail.com suffix and hd is absent Google is not authoritative and password or other challenge methods are recommended to verify the user. email_verified can also be true as Google initially verified the user when the Google Account was created, however ownership of the third party email account may have since changed.
 class GoogleIDToken(BaseModel):
-    name: str = Field(description="User's given name and last name.")
+    given_name: str = Field(description="User's first name.")
+    family_name: str = Field(description="User's last name.")
     sub: str = Field(description="Unique ID of user's Google account.")
     email: str = Field(description="User's email.")
     email_verified: bool = Field(description="Has Google verified the email.")
@@ -46,7 +46,3 @@ class AuthSession(SQLModel, table=True):
     )
     user_id: int = SQLField(foreign_key="users.id", index=True)
     expires_at: datetime = SQLField(description="Expiration time in UTC.")
-
-    @classmethod
-    def hash_token(cls, token: str) -> str:
-        return hashlib.sha256(token.encode()).hexdigest()

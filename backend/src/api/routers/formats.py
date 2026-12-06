@@ -9,7 +9,6 @@ from api.operations.formats import read_format, read_formats
 router = APIRouter(
     prefix="/formats",
     tags=["formats"],
-    responses={404: {"description": "Format Not Found"}},
 )
 
 
@@ -20,7 +19,7 @@ def get_format(id: int, session: SessionDep) -> FormatRead:
     format = read_format(id, session)
 
     if format is None:
-        raise HTTPException(status_code=404)
+        raise HTTPException(404)
 
     return format
 

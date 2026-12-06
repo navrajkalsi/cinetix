@@ -22,7 +22,7 @@ dependencies = [
 config = "config:print_config"
 create = "scripts:create_booking"
 pdf = "pdf:from_args"
-seed = "api.operations.seed:seed_bookings"
+seed = "api.seed.run:seed_bookings"
 
 [build-system]
 requires = ["uv_build>=0.12.9,<0.13.0"]

@@ -11,7 +11,6 @@ from maps.client import search_place_matches
 router = APIRouter(
     prefix="/locations",
     tags=["locations"],
-    responses={404: {"description": "Location Not Found"}},
 )
 
 
@@ -36,7 +35,7 @@ def get_location(id: int, session: SessionDep) -> LocationRead:
     location = read_location(id, session)
 
     if location is None:
-        raise HTTPException(status_code=404)
+        raise HTTPException(404)
 
     return location
 

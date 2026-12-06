@@ -5,6 +5,7 @@ from fastapi import APIRouter, Query
 from api.dependencies import SessionDep
 from api.models.stats import Stats
 from api.operations.stats import generate_stats
+from api.operations.users import CurrentUser
 
 router = APIRouter(
     prefix="/stats",
@@ -14,6 +15,7 @@ router = APIRouter(
 
 @router.get("/")
 def get_stats(
+    user: CurrentUser,
     session: SessionDep,
     year: Annotated[
         int | None,
@@ -24,4 +26,4 @@ def get_stats(
 ) -> Stats:
     """Retrieves the user statistics for the provided year or all time."""
 
-    return generate_stats(year, session)
+    return generate_stats(year, user, session)

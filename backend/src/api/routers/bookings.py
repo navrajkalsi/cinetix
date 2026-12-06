@@ -11,22 +11,22 @@ from api.operations.bookings import (
     read_bookings,
     remove_booking,
 )
+from api.operations.users import CurrentUser
 
 router = APIRouter(
     prefix="/bookings",
     tags=["bookings"],
-    responses={404: {"description": "Booking Not Found"}},
 )
 
 
 @router.get("/{id}")
-def get_booking(id: int, session: SessionDep) -> BookingRead:
+def get_booking(id: int, user: CurrentUser, session: SessionDep) -> BookingRead:
     """Retrieves the booking with provided ID."""
 
-    booking = read_booking(id, session)
+    booking = read_booking(id, user, session)
 
     if booking is None:
-        raise HTTPException(status_code=404)
+        raise HTTPException(404)
 
     return booking
 
@@ -34,6 +34,7 @@ def get_booking(id: int, session: SessionDep) -> BookingRead:
 @router.get("/")
 def get_bookings(
     session: SessionDep,
+    user: CurrentUser,
     year: Annotated[
         int | None,
         Query(
@@ -59,22 +60,24 @@ def get_bookings(
     """Returns the list of all bookings in the database that satisfy the supplied filters."""
 
     return read_bookings(
-        year, movie_id, location_id, format_id, session, include_future
+        year, movie_id, location_id, format_id, user, session, include_future
     )
 
 
 @router.post("/")
-def post_booking(model: BookingCreate, session: SessionDep) -> BookingRead:
+def post_booking(
+    model: BookingCreate, user: CurrentUser, session: SessionDep
+) -> BookingRead:
     """Adds a new booking row in the database."""
 
-    return create_booking(model, session)
+    return create_booking(model, user, session)
 
 
 @router.delete("/{id}", status_code=204)
-def delete_booking(id: int, session: SessionDep):
+def delete_booking(id: int, user: CurrentUser, session: SessionDep):
     """Removes a row from the booking table from its ID."""
 
-    booking = remove_booking(id, session)
+    booking = remove_booking(id, user, session)
 
     if booking is None:
-        raise HTTPException(status_code=404)
+        raise HTTPException(404)

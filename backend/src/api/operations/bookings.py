@@ -7,6 +7,7 @@ from api.dependencies import SessionDep
 from api.models.bookings import Booking, BookingCreate, BookingRead, BookingSeed
 from api.models.locations import LocationCreate
 from api.models.movies import MovieCreate
+from api.models.users import User
 from api.operations.formats import create_format
 from api.operations.locations import create_location
 from api.operations.movies import create_movie
@@ -14,10 +15,14 @@ from maps.client import search_place
 from tmdb.client import search_movie
 
 
-def read_booking(id: int, session: SessionDep) -> BookingRead | None:
-    """Returns the booking with the provided `id`, if found."""
+def read_booking(id: int, user: User, session: SessionDep) -> BookingRead | None:
+    """Returns the booking with the provided `id`, if found and if the `user_id` matches the supplied user."""
 
-    return BookingRead.model_validate(session.get(Booking, id))
+    booking = session.get(Booking, id)
+    if booking is None or booking.user_id != user.id:
+        return None
+
+    return BookingRead.model_validate(booking)
 
 
 def read_bookings(
@@ -25,10 +30,11 @@ def read_bookings(
     movie_id: int | None,
     location_id: int | None,
     format_id: int | None,
+    user: User,
     session: SessionDep,
     include_future: bool = False,
 ) -> Sequence[BookingRead]:
-    """Returns all the bookings that satisfy the supplied filters.
+    """Returns all the bookings for a user that satisfy the supplied filters.
 
     Args:
         year: Year the returned bookings should be from.
@@ -45,7 +51,7 @@ def read_bookings(
         The sequence may be empty if no entries satisfy the filters.
     """
 
-    statement = select(Booking)
+    statement = select(Booking).where(Booking.user_id == user.id)
 
     if year:
         if include_future:
@@ -69,11 +75,27 @@ def read_bookings(
     return [BookingRead.model_validate(booking[0]) for booking in bookings]
 
 
-def create_booking(model: BookingCreate, session: SessionDep) -> BookingRead:
+def create_booking(
+    model: BookingCreate, user: User, session: SessionDep
+) -> BookingRead:
     """Creates a new booking row in the database."""
 
     # booking with None id
-    booking = Booking.model_validate(model)
+    booking = Booking.model_validate(
+        Booking(
+            id=None,
+            user_id=user.id,
+            external_id=model.external_id,
+            date=model.date,
+            time=model.time,
+            seats=model.seats,
+            price=model.price,
+            movie_id=model.movie_id,
+            location_id=model.location_id,
+            format_id=model.format_id,
+            source=model.source,
+        )
+    )
 
     session.add(booking)
     session.commit()  # assigned an id here by the db
@@ -82,7 +104,7 @@ def create_booking(model: BookingCreate, session: SessionDep) -> BookingRead:
     return BookingRead.model_validate(booking)
 
 
-def remove_booking(id: int, session: SessionDep) -> BookingRead | None:
+def remove_booking(id: int, user: User, session: SessionDep) -> BookingRead | None:
     """Deletes the requested booking from the database.
 
     Args:
@@ -94,11 +116,12 @@ def remove_booking(id: int, session: SessionDep) -> BookingRead | None:
 
     booking = session.get(Booking, id)
 
-    if booking is not None:
+    if booking is not None and booking.user_id == user.id:
         session.delete(booking)
         session.commit()
+        return BookingRead.model_validate(booking)
 
-    return BookingRead.model_validate(booking)
+    return None
 
 
 # def update_booking(
@@ -131,13 +154,14 @@ def remove_booking(id: int, session: SessionDep) -> BookingRead | None:
 
 def seed_booking(
     model: BookingSeed,
+    user: User,
     session: SessionDep,
     movie_id: int | None = None,
     location_id: int | None = None,
     format_id: int | None = None,
 ) -> BookingRead | str:
-    """
-    Creates a booking from a seeding model for booking.
+    """Creates a booking from a seeding model for booking.
+
     Optional `movie_id`, `location_id` and `format_id` can also be provided if the caller wants to
     bypass the database check. The provided ids are not validated though.
     Returns a reason `str` if the booking could not be created for some reason.
@@ -195,4 +219,4 @@ def seed_booking(
         format_id=format_id,
     )
 
-    return create_booking(booking, session)
+    return create_booking(booking, user, session)

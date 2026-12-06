@@ -11,7 +11,6 @@ from tmdb.client import search_movie_matches
 router = APIRouter(
     prefix="/movies",
     tags=["movies"],
-    responses={404: {"description": "Movie Not Found"}},
 )
 
 
@@ -46,7 +45,7 @@ def get_movie(id: int, session: SessionDep) -> MovieRead:
     movie = read_movie(id, session)
 
     if movie is None:
-        raise HTTPException(status_code=404)
+        raise HTTPException(404)
 
     return movie
 

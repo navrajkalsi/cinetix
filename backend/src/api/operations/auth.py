@@ -1,13 +1,12 @@
 import hashlib
 import secrets
 from datetime import UTC, datetime, timedelta
-from typing import Annotated, Literal
+from typing import Annotated
 
 import requests
 from fastapi import Cookie, Depends, HTTPException, Response
 from google.auth.transport.requests import Request
 from google.oauth2 import id_token
-from sqlmodel import select
 
 from api.dependencies import SessionDep
 from api.models.auth import AuthSession, GoogleIDToken, GoogleTokens
@@ -30,7 +29,7 @@ def create_session(user: User, response: Response, session: SessionDep):
     auth_session = AuthSession(
         token_hash=hash_token(token),
         user_id=user.id,
-        expires_at=datetime.now(UTC) + SESSION_TTL,
+        expires_at=datetime.now(tz=UTC) + SESSION_TTL,
     )
     session.add(auth_session)
     session.commit()
@@ -55,21 +54,20 @@ def read_session(
         raise HTTPException(401, "Not authenticated")
 
     auth_session = session.get(AuthSession, hash_token(token))
-    if auth_session is None or auth_session.expires_at < datetime.now(tz=UTC):
+    if auth_session is None:
+        raise HTTPException(401, "Not authenticated")
+
+    if auth_session.expires_at.replace(tzinfo=UTC) < datetime.now(tz=UTC):  # add utc tz
+        session.delete(auth_session)
+        session.commit()
         raise HTTPException(401, "Not authenticated")
 
     return auth_session
 
 
 # source: https://developers.google.com/identity/protocols/oauth2/web-server#exchange-authorization-code
-def google_login(
-    code: str, session: SessionDep
-) -> (
-    tuple[Literal["found_sub"], User]
-    | tuple[Literal["found_email"], User, str]
-    | tuple[Literal["create_new"], User]
-):
-    """Exchanges the authorization code for refresh, access, and ID tokens from Google."""
+def exchange_google(code: str) -> GoogleIDToken:
+    """Exchanges the authorization code for refresh, access, and ID tokens from Google and returns the decoded ID token."""
 
     response = requests.post(
         url="https://oauth2.googleapis.com/token",
@@ -78,7 +76,7 @@ def google_login(
             "client_secret": config.google_client_secret,
             "code": code,
             "grant_type": "authorization_code",  # required by standard
-            "redirect_uri": "",  # popup mode in client, therefore no redirect_uri
+            "redirect_uri": "postmessage",  # popup mode in client, therefore no redirect_uri
         },
         headers={
             "Accept": "application/json",
@@ -86,19 +84,14 @@ def google_login(
         timeout=10,
     )
 
-    response.raise_for_status()  # raises exception for any status code more than 400
+    if response.status_code != 200:  # code is wrong
+        raise HTTPException(400)
 
-    if response.status_code != 200:
-        raise requests.HTTPError(
-            f"failed to exchange code with Google, received status: {response.status_code}"
-        )
-
-    # TODO check what happens when the code is invalid
     tokens = GoogleTokens.model_validate(response.json())
 
     # verify id token with google
     try:
-        info = GoogleIDToken.model_validate(
+        return GoogleIDToken.model_validate(
             id_token.verify_oauth2_token(  # pyright: ignore[reportUnknownMemberType]
                 id_token=tokens.id_token,
                 request=Request(),
@@ -106,31 +99,8 @@ def google_login(
                 clock_skew_in_seconds=5,
             )
         )
-    except ValueError as e:
-        raise RuntimeError("Invalid ID token") from e
-
-    # unique google id, google recommends only using this to identify a user
-    user = session.execute(select(User).where(User.google_sub == info.sub)).first()
-    if user:
-        return "found_sub", user.tuple()[0]
-
-    if info.email_verified:
-        email = info.email.lower()
-        existing = session.execute(select(User).where(User.email == email)).first()
-        existing = None if existing is None else existing.tuple()[0]
-
-        if existing is not None and existing.google_sub is None:
-            # email verified, exists in db and does not have any sub
-            return "found_email", existing, email
-
-    user = User(
-        first_name=info.given_name, last_name=info.family_name, google_sub=info.sub
-    )
-    session.add(user)
-    session.commit()
-    session.refresh(user)
-
-    return "create_new", user
+    except:
+        raise RuntimeError("Invalid ID token")
 
 
 CurrentSession = Annotated[AuthSession, Depends(read_session)]

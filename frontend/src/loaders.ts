@@ -17,6 +17,9 @@ import type {
   MovieData,
 } from "./layouts/DetailsLayout";
 import type { Stats } from "./models/stats";
+import type { User } from "./models/users";
+import { queryClient } from "./queryClient";
+import { authQueries } from "./queries/auth";
 
 export type LoaderData =
   | {

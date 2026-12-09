@@ -36,6 +36,7 @@ import { useNavigate, type NavigateFunction } from "react-router";
 import { useState } from "react";
 import { Dialog, DialogContent } from "./ui/dialog";
 import Stats from "./Stats";
+import type { User } from "@/models/users";
 
 const pages = [
   {
@@ -62,10 +63,11 @@ const pages = [
 
 interface Props {
   current?: "Bookings" | "Movies" | "Locations" | "Formats";
+  user: User;
 }
 
 export default function FiltersSidebar({ current }: Props) {
-  const [movies, locations, formats] = useLookupArrays();
+  const [movies, locations, formats] = [[], [], []];
   const { open, setOpen, toggleSidebar } = useSidebar();
   const navigate = useNavigate();
   const [statsOpen, setStatsOpen] = useState(false);

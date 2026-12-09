@@ -28,6 +28,7 @@ export async function postMovie(model: MovieCreate) {
   const response = await fetch("/api/movies/", {
     method: "POST",
     headers: headers,
+    credentials: "include",
     body: JSON.stringify(model),
   });
 
@@ -50,6 +51,7 @@ export async function fetchExternalMovies(
     fetch(`/api/movies/search?${params}`, {
       signal,
       headers: headers,
+      credentials: "include",
     }),
     "Could not connect to server.",
   );
@@ -66,7 +68,10 @@ export async function fetchExternalMovies(
 
 export const moviesAPI = {
   getMovies: async (signal?: AbortSignal): Promise<Movie[]> => {
-    const response = await fetch(`/api/movies/`, { signal });
+    const response = await fetch(`/api/movies/`, {
+      signal,
+      credentials: "include",
+    });
     if (!response.ok) {
       throw new Error(`Failed to fetch movies: ${response.statusText}`);
     }
@@ -74,7 +79,10 @@ export const moviesAPI = {
   },
 
   getMovie: async (id: number, signal?: AbortSignal): Promise<Movie> => {
-    const response = await fetch(`/api/movies/${id}`, { signal });
+    const response = await fetch(`/api/movies/${id}`, {
+      signal,
+      credentials: "include",
+    });
     if (!response.ok) {
       throw new Error(`Failed to fetch movie: ${response.statusText}`);
     }
@@ -88,6 +96,7 @@ export const moviesAPI = {
     const params = new URLSearchParams({ search_term: searchTerm });
     const response = await fetch("/api/movies/search?" + params, {
       signal,
+      credentials: "include",
     });
     if (!response.ok) {
       throw new Error(`Failed to fetch movie matches: ${response.statusText}`);
@@ -96,7 +105,10 @@ export const moviesAPI = {
   },
 
   getPosters: async (signal?: AbortSignal): Promise<string[]> => {
-    const response = await fetch("/api/movies/posters", { signal });
+    const response = await fetch("/api/movies/posters", {
+      signal,
+      credentials: "include",
+    });
     if (!response.ok) {
       throw new Error(`Failed to fetch movie posters: ${response.statusText}`);
     }

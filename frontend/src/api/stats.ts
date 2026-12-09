@@ -6,6 +6,7 @@ export async function getStats(
 ): Promise<Stats> {
   const response = await fetch(`/api/stats/?${year ? `year=${year}&` : ""}`, {
     signal,
+    credentials: "include",
   });
 
   if (!response.ok)

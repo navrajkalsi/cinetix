@@ -27,5 +27,6 @@ export default defineConfig({
       "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
     },
     hmr: { overlay: true },
+    host: "0.0.0.0",
   },
 });

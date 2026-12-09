@@ -1,35 +1,62 @@
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
+import api from "@/api/api";
 import Backdrop from "@/components/Backdrop";
 import FiltersSidebar from "@/components/FiltersSidebar";
 import { SidebarProvider } from "@/components/ui/sidebar";
-import { Outlet, useMatch } from "react-router";
+import type { User } from "@/models/users";
+import { QueryClient, queryOptions } from "@tanstack/react-query";
+import { Outlet, useLoaderData, type LoaderFunctionArgs } from "react-router";
 
-export default function FiltersLayout() {
-  // show sidebar by default only for the first bookings page
-  const bookings = useMatch("/bookings");
-  const movies = useMatch("/movies");
-  const locations = useMatch("/locations");
-  const formats = useMatch("/formats");
+const query = queryOptions({
+  queryKey: ["me"] as const,
+  queryFn: async ({ signal }): Promise<User> => {
+    const res = await api("/auth/me", { signal });
+    if (!res.ok) {
+      throw new Error(`Failed to fetch user: ${res.statusText}`);
+    }
+    return await res.json();
+  },
+  staleTime: Infinity,
+  gcTime: Infinity,
+});
 
-  const current =
-    (!!bookings && "Bookings") ||
-    (!!movies && "Movies") ||
-    (!!locations && "Locations") ||
-    (!!formats && "Formats") ||
-    undefined;
+interface LoaderData {
+  // Open sidebar
+  defaultOpen: boolean;
+  // Parent Page
+  current?: "Bookings" | "Movies" | "Locations" | "Formats";
+  // Signed in user
+  user: User;
+}
+
+// only resolves when the user is authenticated with a valid session from the server
+export const loader =
+  (queryClient: QueryClient) =>
+    async ({ url }: LoaderFunctionArgs) => {
+      const cached = queryClient.getQueryData(query.queryKey);
+
+      return {
+        defaultOpen: url.pathname.startsWith("/bookings"),
+        current:
+          (url.pathname.startsWith("/bookings") && "Bookings") ||
+          (url.pathname.startsWith("/movies") && "Movies") ||
+          (url.pathname.startsWith("/locations") && "Locations") ||
+          (url.pathname.startsWith("/formats") && "Formats") ||
+          undefined,
+        user: cached ?? (await queryClient.query(query)),
+      } as LoaderData;
+    };
+
+export default function SidebarLayout() {
+  const { defaultOpen, current, user }: LoaderData = useLoaderData();
 
   // remount the sidebar to collapse it when visiting other pages
   return (
     <div className="size-full max-w-full max-h-full flex">
-      <SidebarProvider
-        defaultOpen={!!bookings}
-        key={bookings ? "bookings" : "other"}
-      >
-        <FiltersSidebar current={current} />
+      <SidebarProvider defaultOpen={defaultOpen}>
+        <FiltersSidebar current={current} user={user} />
         <Outlet />
         <Backdrop />
       </SidebarProvider>
-      <ReactQueryDevtools initialIsOpen={false} />
     </div>
   );
 }

@@ -6,7 +6,10 @@ export default async function getLocation(
   id: number,
   signal?: AbortSignal,
 ): Promise<Location> {
-  const response = await fetch(`/api/locations/${id}`, { signal });
+  const response = await fetch(`/api/locations/${id}`, {
+    signal,
+    credentials: "include",
+  });
 
   if (!response.ok) {
     throw new Error(`Failed to fetch location: ${response.statusText}`);
@@ -16,7 +19,10 @@ export default async function getLocation(
 }
 
 export async function getLocations(signal?: AbortSignal): Promise<Location[]> {
-  const response = await fetch(`/api/locations/`, { signal });
+  const response = await fetch(`/api/locations/`, {
+    signal,
+    credentials: "include",
+  });
 
   if (!response.ok) {
     throw new Error(`Failed to fetch locations: ${response.statusText}`);
@@ -33,6 +39,7 @@ export async function getLocationMatches(
     `/api/locations/search?search_term=${searchTerm}`,
     {
       signal,
+      credentials: "include",
     },
   );
 
@@ -51,6 +58,7 @@ export async function postLocation(model: LocationCreate): Promise<Location> {
   const response = await fetch("/api/locations/", {
     method: "POST",
     headers: headers,
+    credentials: "include",
     body: JSON.stringify(model),
   });
 
@@ -73,6 +81,7 @@ export async function fetchExternalLocations(
     fetch(`/api/locations/search?${params}`, {
       signal,
       headers: headers,
+      credentials: "include",
     }),
     "Could not connect to server.",
   );

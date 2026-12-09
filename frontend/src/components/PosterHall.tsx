@@ -3,21 +3,20 @@ import { useEffect, useMemo, useState } from "react";
 import { PauseIcon, PlayIcon } from "lucide-react";
 import { Toggle } from "./ui/toggle";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./ui/tooltip";
-import { showErrorToast, shuffle } from "@/utils";
-import { useQuery } from "@tanstack/react-query";
-import { moviesQueries } from "@/queries/movies";
+import { shuffle } from "@/utils";
 
 const postersPerColumn = 5;
 
 interface Props {
+  // Poster URLs
+  posters: string[];
+  // Should the posters scroll by default. Default is true.
   autoScroll?: boolean;
 }
 
 // A netflix style movie posters scrolling vertically for background
 // Scrolling can be stopped with props
-export default function PosterHall({ autoScroll = true }: Props) {
-  // no need to worry about isFetching here
-  const { isPending, data, error } = useQuery(moviesQueries.posters());
+export default function PosterHall({ posters, autoScroll = true }: Props) {
   const [paused, setPaused] = useState(!autoScroll);
   const [portrait, setPortrait] = useState(
     window.innerWidth < window.innerHeight,
@@ -32,22 +31,17 @@ export default function PosterHall({ autoScroll = true }: Props) {
   // show less columns in portrait orientation
   const columnCount = portrait ? 4 : 6;
 
-  if (error) showErrorToast(error.message);
-
-  // null filled grid on loading/error
   const columns = useMemo(() => {
-    const paths = isPending || error ? [] : data;
-
     return shuffle(
       Array.from({ length: columnCount }, (_, i) =>
         Array.from({ length: postersPerColumn }, (_, j) =>
-          paths.length
-            ? paths[(i * postersPerColumn + j) % paths.length]
+          posters.length
+            ? posters[(i * postersPerColumn + j) % posters.length]
             : null,
         ),
       ),
     );
-  }, [columnCount, isPending, error, data]);
+  }, [columnCount, posters]);
 
   return (
     <div className="fixed flex size-full top-0 left-0 items-center justify-center overflow-hidden bg-background">

@@ -1,24 +1,42 @@
+import api from "@/api/api";
+import Cinetix from "@/components/Cinetix";
 import PosterHall from "@/components/PosterHall";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
-import type { ReactNode } from "react";
+import { QueryClient, queryOptions } from "@tanstack/react-query";
+import { Outlet, useLoaderData } from "react-router";
 
-interface Props {
-  children: ReactNode;
+const query = queryOptions({
+  queryKey: ["movies", "posters"] as const,
+  queryFn: async ({ signal }): Promise<string[]> => {
+    const res = await api("/movies/posters", {
+      signal,
+    });
+    if (!res.ok) {
+      throw new Error(`Failed to fetch movie posters: ${res.statusText}`);
+    }
+    return await res.json();
+  },
+});
+
+interface LoaderData {
+  // Poster URLs
+  posters: string[];
 }
 
-export default function PosterHallLayout({ children }: Props) {
+export const loader = (queryClient: QueryClient) => async () => {
+  const cached = queryClient.getQueryData(query.queryKey);
+  return {
+    posters: cached ?? (await queryClient.query(query)),
+  } as LoaderData;
+};
+
+export default function PosterHallLayout() {
+  const { posters }: LoaderData = useLoaderData();
+
   return (
     <div className="size-full flex flex-col justify-center items-center">
-      <span className="font-heading text-5xl font-extrabold fixed group m-14 z-10 top-0 mx-auto">
-        Cinetix
-        <span className="text-accent ml-0.5">.</span>
-        <div className="absolute w-full h-1.25 -bottom-2 bg-accent rounded-full duration-300 group-hover:w-0 animate-grow" />
-      </span>
-
-      {children}
-
-      <PosterHall />
-      <ReactQueryDevtools initialIsOpen={false} />
+      <Cinetix />
+      <Outlet />
+      <PosterHall posters={posters} />
     </div>
   );
 }

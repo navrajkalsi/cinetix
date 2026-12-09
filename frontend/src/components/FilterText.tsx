@@ -1,5 +1,4 @@
 import type { Filter, FilterData } from "@/filters";
-import useLookupsContext from "@/hooks/useLookupsContext";
 
 interface Props {
   filter: Filter | "year-booking";
@@ -7,8 +6,6 @@ interface Props {
 }
 
 export function FilterText({ filter, data }: Props) {
-  const { lookups } = useLookupsContext();
-
   const bolden = (s: string) => (
     <span className="font-bold text-accent">{s}</span>
   );

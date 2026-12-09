@@ -22,7 +22,6 @@ export default function EmtpyBookings({ filters, future = false }: Props) {
     : "year" in filters
       ? filters.year
       : undefined;
-
   return (
     <Empty className="border border-dashed size-fit m-auto flex-initial bg-background/80">
       <EmptyHeader>

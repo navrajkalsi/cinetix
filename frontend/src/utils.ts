@@ -14,7 +14,17 @@ export async function resolve<S, const R extends string>(
 }
 
 export function showErrorToast(error: string) {
-  toast.add({ description: error, type: "error", priority: "high" });
+  toast.add({ id: error, description: error, type: "error", priority: "high" });
+}
+
+export function showUserToast(name: string) {
+  toast.add({
+    id: name,
+    title: name,
+    description: "Logged In",
+    type: "success",
+    priority: "high",
+  });
 }
 
 export function parseDate(date: string) {

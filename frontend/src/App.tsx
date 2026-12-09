@@ -1,101 +1,55 @@
-import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
-import BookingNew from "./pages/bookings/BookingNew";
-import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
+import { RouterProvider } from "react-router";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
-import { LookupsProvider } from "./context/LookupProvider";
-import BookingPage from "./pages/bookings/Booking";
-import Details from "./layouts/DetailsLayout";
-import FiltersLayout from "./layouts/SidebarLayout";
-import Bookings from "./pages/bookings/Bookings";
+import { TooltipProvider } from "./components/ui/tooltip";
+import { GoogleOAuthProvider } from "@react-oauth/google";
+import { Toaster } from "./components/ui/toast";
+import { persister, queryClient } from "./queryClient.ts";
+import router from "./router.ts";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import {
-  bookingLoader,
-  bookingsLoader,
-  formatLoader,
-  locationLoader,
-  movieLoader,
-} from "./loaders";
-import Backdrop from "./components/Backdrop";
-import ListLayout from "./layouts/ListLayout";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import PosterHallLayout from "./layouts/PosterHallLayout";
-import SignIn from "./pages/SignIn";
+  defaultShouldDehydrateQuery,
+  useIsRestoring,
+} from "@tanstack/react-query";
+import LoadScreen from "./components/LoadScreen.tsx";
 
-// TODO add cache invalidation for bookings
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { gcTime: Infinity, staleTime: Infinity } },
-});
-const persister = createAsyncStoragePersister({
-  storage: window.localStorage,
-  key: "cinetix",
-});
-
-const router = createBrowserRouter([
-  {
-    path: "signin",
-    element: (
-      <PersistQueryClientProvider
-        client={queryClient}
-        persistOptions={{ persister, maxAge: Infinity }}
-      >
-        <PosterHallLayout>
-          <SignIn />
-        </PosterHallLayout>
-      </PersistQueryClientProvider>
-    ),
-  },
-
-  {
-    // provide the child routes filters and lookups
-    path: "/",
-    element: (
-      <QueryClientProvider client={queryClient}>
-        <LookupsProvider>
-          <FiltersLayout />
-        </LookupsProvider>
-      </QueryClientProvider>
-    ),
-    children: [
-      // redirect root to bookings
-      { index: true, element: <Navigate replace to="/bookings" /> },
-
-      { path: "backdrop", Component: Backdrop },
-
-      {
-        path: "bookings",
-        children: [
-          { index: true, loader: bookingsLoader, Component: Bookings },
-          { path: "new", Component: BookingNew },
-          { path: ":id", loader: bookingLoader, Component: BookingPage },
-        ],
-      },
-
-      {
-        path: "movies",
-        children: [
-          { index: true, element: <ListLayout entity="movies" /> },
-          { path: ":id", loader: movieLoader, Component: Details },
-        ],
-      },
-
-      {
-        path: "locations",
-        children: [
-          { index: true, element: <ListLayout entity="locations" /> },
-          { path: ":id", loader: locationLoader, Component: Details },
-        ],
-      },
-
-      {
-        path: "formats",
-        children: [
-          { index: true, element: <ListLayout entity="formats" /> },
-          { path: ":id", loader: formatLoader, Component: Details },
-        ],
-      },
-    ],
-  },
-]);
+const googleClientId: string = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 
 export default function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <GoogleOAuthProvider clientId={googleClientId}>
+      <TooltipProvider>
+        <PersistQueryClientProvider
+          client={queryClient}
+          persistOptions={{
+            persister,
+            buster: import.meta.env.VITE_APP_VERSION,
+            maxAge: Infinity,
+            dehydrateOptions: {
+              // do not persist user query
+              // queries never go stale or are not gc and persist across sessions
+              // this is alright for the logged in user, but the user must not persist
+              // on reload user status will be checked again with the server using this query
+              shouldDehydrateQuery: (query) =>
+                defaultShouldDehydrateQuery(query) &&
+                query.queryKey[0] !== "user",
+            },
+          }}
+        >
+          <Toaster />
+          <QueryApp />
+          <ReactQueryDevtools initialIsOpen={false} />
+        </PersistQueryClientProvider>
+      </TooltipProvider>
+    </GoogleOAuthProvider>
+  );
+}
+
+// Extract router so that we can use the useIsRestoring hook to check for localstorage persisted
+// data restore
+function QueryApp() {
+  return useIsRestoring() ? (
+    <LoadScreen />
+  ) : (
+    <RouterProvider router={router()} />
+  );
 }

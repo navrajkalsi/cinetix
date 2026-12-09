@@ -40,6 +40,7 @@ export async function postBooking(model: BookingCreate): Promise<Booking> {
   const response = await fetch("/api/bookings/", {
     method: "POST",
     headers: headers,
+    credentials: "include",
     body: JSON.stringify(model),
   });
 
@@ -70,6 +71,7 @@ export const bookingsAPI = {
   ): Promise<Booking[]> => {
     const searchParams = toSearchParams(params);
     const response = await fetch("/api/bookings?" + searchParams.toString(), {
+      credentials: "include",
       signal,
     });
     if (!response.ok)
@@ -78,7 +80,10 @@ export const bookingsAPI = {
   },
 
   getBooking: async (id: number, signal?: AbortSignal): Promise<Booking> => {
-    const response = await fetch(`/api/bookings/${id}`, { signal });
+    const response = await fetch(`/api/bookings/${id}`, {
+      signal,
+      credentials: "include",
+    });
     if (!response.ok) {
       throw new Error(`Failed to fetch booking: ${response.statusText}`);
     }

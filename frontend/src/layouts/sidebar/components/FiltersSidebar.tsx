@@ -11,68 +11,38 @@ import {
   SidebarRail,
   SidebarSeparator,
   useSidebar,
-} from "./ui/sidebar";
+} from "@/components/ui/sidebar";
 import {
   ChartSplineIcon,
   CircleUserIcon,
-  ClapperboardIcon,
-  FileVideoCameraIcon,
-  FilmIcon,
   FunnelIcon,
-  MapPinIcon,
   PlusIcon,
   SidebarIcon,
 } from "lucide-react";
-import useLookupArrays from "@/hooks/useLookupArrays";
-import type { Movie } from "@/models/movies";
-import type { Location } from "@/models/locations";
-import FiltersCombobox from "./FiltersCombobox";
-import type { Format } from "@/models/formats";
-import FiltersSelect from "./FiltersSelect";
-import FiltersYearInput from "./FiltersYearInput";
-import { useLoaderFilters, type LoaderData } from "@/loaders";
-import type { Filters, Filter } from "@/filters";
-import { useNavigate, type NavigateFunction } from "react-router";
 import { useState } from "react";
-import { Dialog, DialogContent } from "./ui/dialog";
-import Stats from "./Stats";
-import type { User } from "@/models/users";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import Stats from "@/components/Stats";
+import {
+  PageFilters,
+  PageKeys,
+  Pages,
+  type Filter,
+  type Filters,
+  type LoaderData,
+  type Page,
+} from "../types";
+import router from "@/router";
+import YearFilter from "./YearFilter";
+import FormatFilter from "./FormatFilter";
 
-const pages = [
-  {
-    title: "Bookings",
-    link: "/bookings",
-    icon: FileVideoCameraIcon,
-  },
-  {
-    title: "Movies",
-    link: "/movies",
-    icon: ClapperboardIcon,
-  },
-  {
-    title: "Locations",
-    link: "/locations",
-    icon: MapPinIcon,
-  },
-  {
-    title: "Formats",
-    link: "/formats",
-    icon: FilmIcon,
-  },
-] as const;
-
-interface Props {
-  current?: "Bookings" | "Movies" | "Locations" | "Formats";
-  user: User;
-}
-
-export default function FiltersSidebar({ current }: Props) {
-  const [movies, locations, formats] = [[], [], []];
+export default function FiltersSidebar({
+  filters,
+  user,
+  userData,
+  activePage,
+}: Omit<LoaderData, "defaultOpen">) {
   const { open, setOpen, toggleSidebar } = useSidebar();
-  const navigate = useNavigate();
   const [statsOpen, setStatsOpen] = useState(false);
-
-  const filters = useLoaderFilters();
 
   return (
     <>
@@ -92,27 +62,20 @@ export default function FiltersSidebar({ current }: Props) {
         </SidebarHeader>
 
         <SidebarContent className="gap-5">
-          {pagesGroup(navigate, current)}
+          {pagesGroup(activePage)}
           <SidebarSeparator className="bg-muted-foreground h-0.5 rounded-full" />
-          {filtersGroup(
-            movies,
-            locations,
-            formats,
-            filters,
-            navigate,
-            open,
-            setOpen,
-          )}
+          {activePage &&
+            filtersGroup(filters, userData, activePage, open, setOpen)}
         </SidebarContent>
 
         <SidebarFooter>
           <SidebarMenu>
-            {current === "Bookings" && (
+            {activePage === "Bookings" && (
               <>
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     tooltip="Create new booking"
-                    onClick={() => navigate("/bookings/new")}
+                    onClick={() => router().navigate("/add")}
                   >
                     <PlusIcon />
                     <span>Add Booking</span>
@@ -133,7 +96,7 @@ export default function FiltersSidebar({ current }: Props) {
             <SidebarMenuItem>
               <SidebarMenuButton>
                 <CircleUserIcon />
-                <span>Profile</span>
+                <span>{user.first_name + " " + user.last_name}</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           </SidebarMenu>
@@ -154,56 +117,58 @@ export default function FiltersSidebar({ current }: Props) {
   );
 }
 
-function pagesGroup(navigate: NavigateFunction, current: Props["current"]) {
+function pagesGroup(activePage?: Page) {
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Pages</SidebarGroupLabel>
       <SidebarMenu className="gap-2.5">
-        {pages.map((page) => (
-          <SidebarMenuItem key={page.title}>
-            <SidebarMenuButton
-              tooltip={page.title}
-              isActive={current === page.title}
-              onClick={() => navigate(page.link)}
-            >
-              <page.icon />
-              <span>{page.title}</span>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
-        ))}
+        {PageKeys.map((key) => {
+          const page = Pages[key];
+          const Icon = page.icon;
+
+          return (
+            <SidebarMenuItem key={key}>
+              <SidebarMenuButton
+                tooltip={key}
+                isActive={key === activePage}
+                onClick={() => router().navigate(Pages[key].path)}
+              >
+                <Icon />
+                <span>{key}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          );
+        })}
       </SidebarMenu>
     </SidebarGroup>
   );
 }
 
-// is hidden when the sidebar is collapsed
-// TODO make visible when at least one filter is active
-// and add a superscript with the total number of filters applied
+// Hidden when the sidebar is collapsed.
 function filtersGroup(
-  movies: Movie[],
-  locations: Location[],
-  formats: Format[],
-  filters: LoaderData["filters"],
-  navigate: NavigateFunction,
+  filters: Filters,
+  userData: LoaderData["userData"],
+  activePage: Page,
   open: boolean,
   setOpen: (open: boolean) => void,
 ) {
-  if (!filters) return <></>;
+  const validFilters = PageFilters[activePage];
+  const movies = userData[0];
+  const locations = userData[1];
+  const formats = userData[2];
 
-  const year = "year" in filters ? (filters.year ?? null) : null;
-  const movie =
-    "movieId" in filters
-      ? (movies.find((m) => m.id === filters.movieId) ?? null)
-      : null;
-  const location =
-    "locationId" in filters
-      ? (locations.find((l) => l.id === filters.locationId) ?? null)
-      : null;
-  const format =
-    "formatId" in filters
-      ? (formats.find((f) => f.id === filters.formatId) ?? null)
-      : null;
+  const year = validFilters.includes("year") ? filters.year : undefined;
+  const movie = validFilters.includes("movieId")
+    ? movies.find((m) => m.id === filters.movieId)
+    : undefined;
+  const location = validFilters.includes("locationId")
+    ? locations.find((l) => l.id === filters.locationId)
+    : undefined;
+  const format = validFilters.includes("formatId")
+    ? formats.find((f) => f.id === filters.formatId)
+    : undefined;
 
+  // active filters
   const activeCount =
     (year ? 1 : 0) + (movie ? 1 : 0) + (location ? 1 : 0) + (format ? 1 : 0);
 
@@ -232,36 +197,18 @@ function filtersGroup(
       </SidebarGroupLabel>
       <SidebarMenu>
         <SidebarMenuItem className="flex flex-col gap-2.5">
-          {"year" in filters && (
-            <FiltersYearInput
+          {validFilters.includes("year") && (
+            <YearFilter
               value={year}
-              onValueChange={(e) =>
-                applyFiler({ year: e ?? undefined }, navigate)
-              }
+              onValueChange={(y) => applyFiler({ year: y })}
             />
           )}
 
-          {"movieId" in filters && (
-            <FiltersCombobox
-              entity={["movie", movies]}
-              value={movie}
-              onValueChange={(m) => applyFiler({ movieId: m?.id }, navigate)}
-            />
-          )}
-
-          {"locationId" in filters && (
-            <FiltersCombobox
-              entity={["location", locations]}
-              value={location}
-              onValueChange={(l) => applyFiler({ locationId: l?.id }, navigate)}
-            />
-          )}
-
-          {"formatId" in filters && (
-            <FiltersSelect
-              formats={formats}
+          {validFilters.includes("formatId") && (
+            <FormatFilter
               value={format}
-              onValueChange={(f) => applyFiler({ formatId: f?.id }, navigate)}
+              formats={formats}
+              onValueChange={(f) => applyFiler({ formatId: f?.id })}
             />
           )}
         </SidebarMenuItem>
@@ -270,8 +217,9 @@ function filtersGroup(
   );
 }
 
-// navigates to the new query(search) string, preserving original params and overwriting supplied filters
-function applyFiler(filters: Partial<Filters>, navigate: NavigateFunction) {
+// Navigates to the new path with new search params.
+// Preserves any original params and overwrites only the supplied filters.
+function applyFiler(filters: Partial<Filters>) {
   const params = new URLSearchParams(location.search);
 
   const setOrDelete = (key: Filter, n?: number) =>
@@ -282,10 +230,5 @@ function applyFiler(filters: Partial<Filters>, navigate: NavigateFunction) {
   if ("locationId" in filters) setOrDelete("locationId", filters.locationId);
   if ("formatId" in filters) setOrDelete("formatId", filters.formatId);
 
-  navigate(
-    {
-      search: params.toString(),
-    },
-    { replace: true },
-  ); // do not add history record
+  router().navigate({ search: params.toString() }, { replace: true }); // do not add history record
 }

@@ -1,39 +1,40 @@
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
-import { Button } from "./ui/button";
+import { useRef, useState, type ChangeEvent } from "react";
+import { Button } from "@/components/ui/button";
 import { CheckIcon, XIcon } from "lucide-react";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "./ui/input-group";
-
-interface Props {
-  value: number | null;
-  onValueChange: (v: number | null) => void;
-}
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupInput,
+} from "@/components/ui/input-group";
 
 const minYear = 2000;
 const maxYear = new Date().getFullYear() + 1;
 
-export default function FiltersYearInput({ value, onValueChange }: Props) {
+interface Props {
+  value?: number;
+  onValueChange: (v?: number) => void;
+}
+
+export default function YearFilter({ value, onValueChange }: Props) {
   const [inputValue, setInputValue] = useState(value);
   const input = useRef<HTMLInputElement | null>(null);
   const dirty = inputValue !== value;
 
   const updateValue = (e: ChangeEvent<HTMLInputElement>) =>
     setInputValue(
-      Number.isNaN(e.target.valueAsNumber) ||
+      Number.isNaN(e.target.valueAsNumber) &&
         !Number.isInteger(e.target.valueAsNumber)
-        ? null
+        ? undefined
         : e.target.valueAsNumber,
     );
 
-  const handleClick = (newValue: number | null) => {
-    const inputTarget = input.current;
-
-    if (!inputTarget) return; // skip
-    if (newValue && !inputTarget.reportValidity()) return; // invalid
-
+  const handleClick = (newValue?: number) => {
+    if (!input.current) return; // skip
+    if (newValue && !input.current.reportValidity()) return; // invalid
     onValueChange(newValue);
   };
 
-  useEffect(() => setInputValue(value), [value]);
+  // useEffect(() => setInputValue(value), [value]);
 
   return (
     <InputGroup>
@@ -60,11 +61,7 @@ export default function FiltersYearInput({ value, onValueChange }: Props) {
         )}
 
         {!dirty && value && (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={() => handleClick(null)}
-          >
+          <Button variant="ghost" size="icon-sm" onClick={() => handleClick()}>
             <XIcon />
           </Button>
         )}

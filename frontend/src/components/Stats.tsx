@@ -31,7 +31,6 @@ import type { Lookups } from "@/context/LookupContext";
 import RankCard from "./RankCard";
 import { useQuery } from "@tanstack/react-query";
 import { getStats } from "@/api/stats";
-import { parseYear } from "@/filters";
 import { Spinner } from "./ui/spinner";
 import useStats from "@/hooks/useStats";
 import {
@@ -57,7 +56,8 @@ const Slides: Slide[] = [
 
 export default function Stats() {
   const [params] = useSearchParams();
-  const year = parseYear(params.get("year") ?? "");
+  // const year = parseYear(params.get("year") ?? "");
+  const year = 2000;
   const { isPending, error, data } = useQuery({
     queryKey: ["stats"],
     queryFn: async () => await getStats(year),

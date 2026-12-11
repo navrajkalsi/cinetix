@@ -4,9 +4,9 @@ import { showUserToast } from "@/utils";
 import { ApiError } from "@/lib/api";
 import { redirect } from "react-router";
 
-export const loader = (queryClient: QueryClient) => async (): Promise<null> => {
+export const loader = (qc: QueryClient) => async (): Promise<null> => {
   try {
-    const user = await queryClient.query(queries.user);
+    const user = await qc.query(queries.user);
     showUserToast(user.first_name + " " + user.last_name);
     throw redirect("/bookings"); // logged in
   } catch (e) {

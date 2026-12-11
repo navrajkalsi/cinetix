@@ -1,6 +1,6 @@
 import type { RouteObject } from "react-router";
 import SignIn from "./SignIn";
-import { loader } from "./loaders";
+import { loader } from "./loader";
 import { queryClient } from "@/queryClient";
 
 export const route: RouteObject = {

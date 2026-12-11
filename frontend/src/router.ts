@@ -1,21 +1,17 @@
 import { createBrowserRouter, type RouteObject } from "react-router";
 import LoadScreen from "./components/LoadScreen";
-import { route as SignInRoute } from "./features/signin/route.ts";
+import { route as SignInRoute } from "./features/auth/route.ts";
+import { route as PosterHallLayoutRoute } from "./layouts/posterHall/route.ts";
+import { route as SidebarLayoutRoute } from "./layouts/sidebar/route.ts";
 
 // source: https://tanstack.com/query/v4/docs/framework/react/examples/react-router?path=examples%2Freact%2Freact-router%2Fsrc%2Froutes%2Froot.jsx&panel=code
-
 export const routes: RouteObject[] = [
   {
     path: "/",
     HydrateFallback: LoadScreen,
     children: [
-      SignInRoute,
-      // {
-      //   // components that require poster hall
-      //   Component: PosterHallLayout,
-      //   loader: PosterHallLayoutLoader(queryClient),
-      //   children: [SignInRoute],
-      // },
+      PosterHallLayoutRoute([SignInRoute]),
+      SidebarLayoutRoute([]),
       //
       // {
       //   // components that require sidebar, ie, that can be accessed after signin

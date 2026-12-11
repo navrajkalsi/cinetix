@@ -6,7 +6,7 @@ export default function Backdrop() {
     <div
       aria-hidden
       style={{ backgroundImage: `url(${bg})` }}
-      className="fixed size-full -z-50 opacity-75 pointer-events-none bg-cover bg-center"
+      className="fixed size-full max-w-full max-h-full -z-50 opacity-75 pointer-events-none bg-cover bg-center"
     />
   );
 }

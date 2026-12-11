@@ -1,4 +1,3 @@
-import type { Format } from "@/models/formats";
 import {
   Select,
   SelectContent,
@@ -6,21 +5,18 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "./ui/select";
+} from "@/components/ui/select";
 import { useState } from "react";
 import { cn } from "cn";
+import type { Format } from "@/features/formats/types";
 
 interface Props {
+  value?: Format;
   formats: Format[];
-  value: Format | null;
-  onValueChange: (v: Format | null) => void;
+  onValueChange: (value?: Format) => void;
 }
 
-export default function FiltersSelect({
-  formats,
-  value,
-  onValueChange,
-}: Props) {
+export default function FormatFilter({ value, formats, onValueChange }: Props) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -29,11 +25,11 @@ export default function FiltersSelect({
       itemToStringLabel={(f: Format) => f.name}
       itemToStringValue={(f: Format) => f.id.toString()}
       isItemEqualToValue={(i, v) => i.id === v.id}
-      onValueChange={onValueChange}
+      onValueChange={(v) => onValueChange(v ?? undefined)}
       value={value}
-      highlightItemOnHover
       open={open}
       onOpenChange={setOpen}
+      highlightItemOnHover
     >
       <SelectTrigger
         className={cn("w-full", open && "border-ring ring-2 ring-primary/20")}
@@ -42,7 +38,7 @@ export default function FiltersSelect({
       </SelectTrigger>
       <SelectContent alignItemWithTrigger={false}>
         <SelectGroup>
-          <SelectItem value={null} className="text-muted-foreground">
+          <SelectItem value={undefined} className="text-muted-foreground">
             Format
           </SelectItem>
           {formats.map((format) => (

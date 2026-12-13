@@ -7,3 +7,4 @@ export const tmdbPosterSizes = [
   "w500",
   "w780",
 ] as const;
+export const mapsKey = "AIzaSyBXmTWlDVPBKtxFm2pejH0CII8jGJZ6vvU";

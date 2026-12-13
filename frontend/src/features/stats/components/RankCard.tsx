@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { Card, CardContent, CardFooter } from "./ui/card";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import Bold from "@/components/Bold";
 
 interface Props {
   title: string;
@@ -8,8 +9,6 @@ interface Props {
   participle: "Seen" | "Visited" | "Experienced";
   children: ReactNode;
 }
-
-const bolden = (s: string | number) => <span className="font-bold">{s}</span>;
 
 export default function RankCard({
   title,
@@ -35,7 +34,7 @@ export default function RankCard({
           {title}
         </div>
         <div className="font-sans text-[0.9em]">
-          {participle} {bolden(times)} times
+          {participle} <Bold>{times}</Bold> times
         </div>
       </CardFooter>
     </Card>

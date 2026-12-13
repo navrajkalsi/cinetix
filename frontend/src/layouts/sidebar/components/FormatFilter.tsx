@@ -26,7 +26,7 @@ export default function FormatFilter({ value, formats, onValueChange }: Props) {
       itemToStringValue={(f: Format) => f.id.toString()}
       isItemEqualToValue={(i, v) => i.id === v.id}
       onValueChange={(v) => onValueChange(v ?? undefined)}
-      value={value}
+      value={value ?? null}
       open={open}
       onOpenChange={setOpen}
       highlightItemOnHover

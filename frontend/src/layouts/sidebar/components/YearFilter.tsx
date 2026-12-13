@@ -32,6 +32,7 @@ export default function YearFilter({ value, onValueChange }: Props) {
     if (!input.current) return; // skip
     if (newValue && !input.current.reportValidity()) return; // invalid
     onValueChange(newValue);
+    setInputValue(newValue);
   };
 
   // useEffect(() => setInputValue(value), [value]);

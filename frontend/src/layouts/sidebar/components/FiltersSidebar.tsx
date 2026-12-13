@@ -21,7 +21,6 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
-import Stats from "@/components/Stats";
 import {
   PageFilters,
   PageKeys,
@@ -31,18 +30,22 @@ import {
   type LoaderData,
   type Page,
 } from "../types";
-import router from "@/router";
 import YearFilter from "./YearFilter";
 import FormatFilter from "./FormatFilter";
+import Stats from "@/features/stats/Stats";
+import { useNavigate, type NavigateFunction } from "react-router";
+import ComboboxFilter from "./ComboboxFilter";
 
 export default function FiltersSidebar({
   filters,
   user,
   userData,
+  stats,
   activePage,
 }: Omit<LoaderData, "defaultOpen">) {
   const { open, setOpen, toggleSidebar } = useSidebar();
   const [statsOpen, setStatsOpen] = useState(false);
+  const navigate = useNavigate();
 
   return (
     <>
@@ -62,10 +65,17 @@ export default function FiltersSidebar({
         </SidebarHeader>
 
         <SidebarContent className="gap-5">
-          {pagesGroup(activePage)}
+          {pagesGroup(navigate, activePage)}
           <SidebarSeparator className="bg-muted-foreground h-0.5 rounded-full" />
           {activePage &&
-            filtersGroup(filters, userData, activePage, open, setOpen)}
+            filtersGroup(
+              filters,
+              userData,
+              activePage,
+              navigate,
+              open,
+              setOpen,
+            )}
         </SidebarContent>
 
         <SidebarFooter>
@@ -75,7 +85,7 @@ export default function FiltersSidebar({
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     tooltip="Create new booking"
-                    onClick={() => router().navigate("/add")}
+                    onClick={() => navigate("/add")}
                   >
                     <PlusIcon />
                     <span>Add Booking</span>
@@ -110,14 +120,14 @@ export default function FiltersSidebar({
           className="flex items-center justify-center w-1/2 h-3/5 sm:max-w-full bg-transparent p-0"
           showCloseButton={false}
         >
-          <Stats />
+          <Stats stats={stats} />
         </DialogContent>
       </Dialog>
     </>
   );
 }
 
-function pagesGroup(activePage?: Page) {
+function pagesGroup(navigate: NavigateFunction, activePage?: Page) {
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Pages</SidebarGroupLabel>
@@ -131,7 +141,7 @@ function pagesGroup(activePage?: Page) {
               <SidebarMenuButton
                 tooltip={key}
                 isActive={key === activePage}
-                onClick={() => router().navigate(Pages[key].path)}
+                onClick={() => navigate(Pages[key].path)}
               >
                 <Icon />
                 <span>{key}</span>
@@ -149,6 +159,7 @@ function filtersGroup(
   filters: Filters,
   userData: LoaderData["userData"],
   activePage: Page,
+  navigate: NavigateFunction,
   open: boolean,
   setOpen: (open: boolean) => void,
 ) {
@@ -200,7 +211,25 @@ function filtersGroup(
           {validFilters.includes("year") && (
             <YearFilter
               value={year}
-              onValueChange={(y) => applyFiler({ year: y })}
+              onValueChange={(y) => applyFiler({ year: y }, navigate)}
+            />
+          )}
+
+          {validFilters.includes("movieId") && (
+            <ComboboxFilter
+              type="Movie"
+              value={movie}
+              list={movies}
+              onValueChange={(m) => applyFiler({ movieId: m?.id }, navigate)}
+            />
+          )}
+
+          {validFilters.includes("locationId") && (
+            <ComboboxFilter
+              type="Location"
+              value={location}
+              list={locations}
+              onValueChange={(l) => applyFiler({ locationId: l?.id }, navigate)}
             />
           )}
 
@@ -208,7 +237,7 @@ function filtersGroup(
             <FormatFilter
               value={format}
               formats={formats}
-              onValueChange={(f) => applyFiler({ formatId: f?.id })}
+              onValueChange={(f) => applyFiler({ formatId: f?.id }, navigate)}
             />
           )}
         </SidebarMenuItem>
@@ -219,7 +248,7 @@ function filtersGroup(
 
 // Navigates to the new path with new search params.
 // Preserves any original params and overwrites only the supplied filters.
-function applyFiler(filters: Partial<Filters>) {
+function applyFiler(filters: Partial<Filters>, navigate: NavigateFunction) {
   const params = new URLSearchParams(location.search);
 
   const setOrDelete = (key: Filter, n?: number) =>
@@ -230,5 +259,5 @@ function applyFiler(filters: Partial<Filters>) {
   if ("locationId" in filters) setOrDelete("locationId", filters.locationId);
   if ("formatId" in filters) setOrDelete("formatId", filters.formatId);
 
-  router().navigate({ search: params.toString() }, { replace: true }); // do not add history record
+  navigate({ search: params.toString() }, { replace: true }); // do not add history record
 }

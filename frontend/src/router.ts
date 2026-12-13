@@ -1,8 +1,9 @@
-import { createBrowserRouter, type RouteObject } from "react-router";
+import { createBrowserRouter, redirect, type RouteObject } from "react-router";
 import LoadScreen from "./components/LoadScreen";
 import { route as SignInRoute } from "./features/auth/route.ts";
 import { route as PosterHallLayoutRoute } from "./layouts/posterHall/route.ts";
 import { route as SidebarLayoutRoute } from "./layouts/sidebar/route.ts";
+import { Fragment } from "react/jsx-runtime";
 
 // source: https://tanstack.com/query/v4/docs/framework/react/examples/react-router?path=examples%2Freact%2Freact-router%2Fsrc%2Froutes%2Froot.jsx&panel=code
 export const routes: RouteObject[] = [
@@ -10,37 +11,14 @@ export const routes: RouteObject[] = [
     path: "/",
     HydrateFallback: LoadScreen,
     children: [
+      {
+        index: true,
+        loader: () => {
+          throw redirect("/bookings");
+        },
+      },
       PosterHallLayoutRoute([SignInRoute]),
-      SidebarLayoutRoute([]),
-      //
-      // {
-      //   // components that require sidebar, ie, that can be accessed after signin
-      //   Component: SidebarLayout,
-      //   loader: SidebarLayoutLoader(queryClient),
-      //   children: [
-      //     // redirect root to bookings
-      //     {
-      //       index: true,
-      //       loader: () => {
-      //         throw redirect("/bookings");
-      //       },
-      //     },
-      //
-      //     {
-      //       path: "bookings",
-      //       Component: Bookings,
-      //       loader: BookingsLoader(queryClient),
-      //       // { path: "new", Component: BookingNew },
-      //       // { path: ":id", loader: bookingLoader, Component: BookingPage },
-      //     },
-      //   ],
-      // },
-      //
-      // {
-      //   // components with both poster hall and filters
-      //   Component: SidebarLayout,
-      //   children: [SignInRoute],
-      // },
+      SidebarLayoutRoute([{ path: "/bookings", Component: Fragment }]),
     ],
   },
 
@@ -49,11 +27,6 @@ export const routes: RouteObject[] = [
   //   path: "/",
   //   element: <FiltersLayout />,
   //   children: [
-  //     // redirect root to bookings
-  //     { index: true, element: <Navigate replace to="/bookings" /> },
-  //
-  //     { path: "backdrop", Component: Backdrop },
-  //
   //     {
   //       path: "bookings",
   //       children: [

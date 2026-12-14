@@ -21,7 +21,6 @@ export default function FormatFilter({ value, formats, onValueChange }: Props) {
 
   return (
     <Select
-      id="format-select"
       itemToStringLabel={(f: Format) => f.name}
       itemToStringValue={(f: Format) => f.id.toString()}
       isItemEqualToValue={(i, v) => i.id === v.id}

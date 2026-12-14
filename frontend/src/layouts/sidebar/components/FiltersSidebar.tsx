@@ -27,6 +27,7 @@ import {
   Pages,
   type Filter,
   type Filters,
+  type FiltersFull,
   type LoaderData,
   type Page,
 } from "../types";
@@ -40,7 +41,7 @@ export default function FiltersSidebar({
   filters,
   user,
   userData,
-  stats,
+  statsFull,
   activePage,
 }: Omit<LoaderData, "defaultOpen">) {
   const { open, setOpen, toggleSidebar } = useSidebar();
@@ -120,7 +121,7 @@ export default function FiltersSidebar({
           className="flex items-center justify-center w-1/2 h-3/5 sm:max-w-full bg-transparent p-0"
           showCloseButton={false}
         >
-          <Stats stats={stats} />
+          <Stats stats={statsFull} />
         </DialogContent>
       </Dialog>
     </>
@@ -156,7 +157,7 @@ function pagesGroup(navigate: NavigateFunction, activePage?: Page) {
 
 // Hidden when the sidebar is collapsed.
 function filtersGroup(
-  filters: Filters,
+  filters: FiltersFull,
   userData: LoaderData["userData"],
   activePage: Page,
   navigate: NavigateFunction,
@@ -164,24 +165,11 @@ function filtersGroup(
   setOpen: (open: boolean) => void,
 ) {
   const validFilters = PageFilters[activePage];
-  const movies = userData[0];
-  const locations = userData[1];
-  const formats = userData[2];
-
-  const year = validFilters.includes("year") ? filters.year : undefined;
-  const movie = validFilters.includes("movieId")
-    ? movies.find((m) => m.id === filters.movieId)
-    : undefined;
-  const location = validFilters.includes("locationId")
-    ? locations.find((l) => l.id === filters.locationId)
-    : undefined;
-  const format = validFilters.includes("formatId")
-    ? formats.find((f) => f.id === filters.formatId)
-    : undefined;
+  const [movies, locations, formats] = userData;
 
   // active filters
   const activeCount =
-    (year ? 1 : 0) + (movie ? 1 : 0) + (location ? 1 : 0) + (format ? 1 : 0);
+    (filters.year ? 1 : 0) + (filters.movie ? 1 : 0) + (filters.location ? 1 : 0) + (filters.format ? 1 : 0);
 
   if (!open && activeCount)
     return (
@@ -210,34 +198,34 @@ function filtersGroup(
         <SidebarMenuItem className="flex flex-col gap-2.5">
           {validFilters.includes("year") && (
             <YearFilter
-              value={year}
+              value={filters.year}
               onValueChange={(y) => applyFiler({ year: y }, navigate)}
             />
           )}
 
-          {validFilters.includes("movieId") && (
+          {validFilters.includes("movie") && (
             <ComboboxFilter
               type="Movie"
-              value={movie}
+              value={filters.movie}
               list={movies}
-              onValueChange={(m) => applyFiler({ movieId: m?.id }, navigate)}
+              onValueChange={(m) => applyFiler({ movie: m?.id }, navigate)}
             />
           )}
 
-          {validFilters.includes("locationId") && (
+          {validFilters.includes("location") && (
             <ComboboxFilter
               type="Location"
-              value={location}
+              value={filters.location}
               list={locations}
-              onValueChange={(l) => applyFiler({ locationId: l?.id }, navigate)}
+              onValueChange={(l) => applyFiler({ location: l?.id }, navigate)}
             />
           )}
 
-          {validFilters.includes("formatId") && (
+          {validFilters.includes("format") && (
             <FormatFilter
-              value={format}
+              value={filters.format}
               formats={formats}
-              onValueChange={(f) => applyFiler({ formatId: f?.id }, navigate)}
+              onValueChange={(f) => applyFiler({ format: f?.id }, navigate)}
             />
           )}
         </SidebarMenuItem>
@@ -255,9 +243,9 @@ function applyFiler(filters: Partial<Filters>, navigate: NavigateFunction) {
     n ? params.set(key, n.toString()) : params.delete(key);
 
   if ("year" in filters) setOrDelete("year", filters.year);
-  if ("movieId" in filters) setOrDelete("movieId", filters.movieId);
-  if ("locationId" in filters) setOrDelete("locationId", filters.locationId);
-  if ("formatId" in filters) setOrDelete("formatId", filters.formatId);
+  if ("movie" in filters) setOrDelete("movie", filters.movie);
+  if ("location" in filters) setOrDelete("location", filters.location);
+  if ("format" in filters) setOrDelete("format", filters.format);
 
   navigate({ search: params.toString() }, { replace: true }); // do not add history record
 }

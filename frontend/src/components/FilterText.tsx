@@ -1,28 +1,22 @@
-import type { Filter, FilterData } from "@/filters";
+import Bold from "./Bold";
 
 interface Props {
-  filter: Filter | "year-booking";
-  data: FilterData;
+  filter: "year" | "yearBooking" | "movie" | "location" | "format";
+  data: string | number;
 }
 
-export function FilterText({ filter, data }: Props) {
-  const bolden = (s: string) => (
-    <span className="font-bold text-accent">{s}</span>
-  );
+const FilterPrefixes: Record<Props["filter"], string> = {
+  yearBooking: " for",
+  year: " in",
+  movie: " for",
+  location: " at",
+  format: " in",
+};
 
-  switch (filter) {
-    case "year-booking":
-      return data ? <> for {bolden(data.toString())}</> : <></>;
-    case "year":
-      return data ? <> in {bolden(data.toString())}</> : <></>;
-    case "movieId":
-      const movie = data ? lookups.movies.get(data) : undefined;
-      return movie ? <> for {bolden(movie.name)}</> : <></>;
-    case "locationId":
-      const location = data ? lookups.locations.get(data) : undefined;
-      return location ? <> at {bolden(location.name)}</> : <></>;
-    case "formatId":
-      const format = data ? lookups.formats.get(data) : undefined;
-      return format ? <> in {bolden(format.name)}</> : <></>;
-  }
+export function FilterText({ filter, data }: Props) {
+  return (
+    <>
+      {FilterPrefixes[filter]} <Bold>{data}</Bold>
+    </>
+  );
 }

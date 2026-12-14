@@ -10,6 +10,13 @@ export const queries = {
   one: (id: number) =>
     queryOptions({
       queryKey: ["locations", id] as const,
-      queryFn: ({ signal }) => api.getOne(id, signal),
+      queryFn: async ({ client }) => {
+        const list = await client.query(queries.all);
+        const ret = list.find((location) => location.id === id);
+        if (ret) return ret;
+        console.log("location id not found");
+        throw Error("Not Found");
+      },
+      retry: false,
     }),
 };

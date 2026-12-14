@@ -5,7 +5,7 @@ from typing import Literal
 from pydantic import model_validator
 from sqlalchemy import String
 from sqlalchemy.dialects.postgresql import ARRAY
-from sqlmodel import CheckConstraint, Field, Relationship, SQLModel
+from sqlmodel import CheckConstraint, Field, SQLModel
 
 from api.models.formats import Formats
 from api.models.users import User
@@ -92,8 +92,7 @@ class Booking(BookingBase, table=True):
     )
 
     id: int | None = Field(default=None, primary_key=True)
-    user_id: int | None = Field(default=None, foreign_key="users.id")
-    user: User = Relationship(back_populates="bookings")
+    user_id: int = Field(foreign_key="users.id")
 
 
 class BookingSeed(SQLModel):

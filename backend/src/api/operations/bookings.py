@@ -80,21 +80,21 @@ def create_booking(
 ) -> BookingRead:
     """Creates a new booking row in the database."""
 
+    assert user.id is not None
+
     # booking with None id
-    booking = Booking.model_validate(
-        Booking(
-            id=None,
-            user_id=user.id,
-            external_id=model.external_id,
-            date=model.date,
-            time=model.time,
-            seats=model.seats,
-            price=model.price,
-            movie_id=model.movie_id,
-            location_id=model.location_id,
-            format_id=model.format_id,
-            source=model.source,
-        )
+    booking = Booking(
+        id=None,
+        user_id=user.id,
+        external_id=model.external_id,
+        date=model.date,
+        time=model.time,
+        seats=model.seats,
+        price=model.price,
+        movie_id=model.movie_id,
+        location_id=model.location_id,
+        format_id=model.format_id,
+        source=model.source,
     )
 
     session.add(booking)

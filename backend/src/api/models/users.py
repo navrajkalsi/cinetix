@@ -1,6 +1,6 @@
 from typing import override
 
-from sqlmodel import Field, Relationship, SQLModel
+from sqlmodel import Field, SQLModel
 
 
 class UserRead(SQLModel):
@@ -24,7 +24,6 @@ class User(UserCreate, table=True):
     __tablename__ = "users"
 
     id: int | None = Field(default=None, primary_key=True)
-    bookings: list["Booking"] = Relationship(back_populates="user")
 
     @override
     def __eq__(self, other: object) -> bool:

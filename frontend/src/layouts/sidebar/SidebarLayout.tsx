@@ -12,7 +12,7 @@ export default function SidebarLayout() {
     <div className="size-full max-w-full max-h-full flex">
       <SidebarProvider defaultOpen={data.activePage === "Bookings"}>
         <FiltersSidebar {...data} />
-        <Outlet />
+        <Outlet context={data.filters} />
         <Backdrop />
       </SidebarProvider>
     </div>

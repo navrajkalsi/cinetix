@@ -1,9 +1,4 @@
-import {
-  FilterKeys,
-  type Filter,
-  type FilterData,
-  type Filters,
-} from "./types";
+import { FilterKeys, type Filter, type Filters } from "./types";
 
 const yearPattern = /^\d{4}$/; // only 4 digits
 const idPattern = /^\d+$/; // at least one digit
@@ -11,11 +6,11 @@ const idPattern = /^\d+$/; // at least one digit
 const parseYear = (s: string) => (yearPattern.test(s) ? Number(s) : undefined);
 const parseId = (s: string) => (idPattern.test(s) ? Number(s) : undefined);
 
-const parsers: Record<Filter, (s: string) => FilterData> = {
+const parsers: Record<Filter, (s: string) => number | undefined> = {
   year: parseYear,
-  movieId: parseId,
-  locationId: parseId,
-  formatId: parseId,
+  movie: parseId,
+  location: parseId,
+  format: parseId,
 };
 
 // Parses all the filters from the provided params.

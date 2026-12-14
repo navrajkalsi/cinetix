@@ -3,7 +3,7 @@ import LoadScreen from "./components/LoadScreen";
 import { route as SignInRoute } from "./features/auth/route.ts";
 import { route as PosterHallLayoutRoute } from "./layouts/posterHall/route.ts";
 import { route as SidebarLayoutRoute } from "./layouts/sidebar/route.ts";
-import { Fragment } from "react/jsx-runtime";
+import { route as BookingsRoute } from "./features/bookings/route.ts";
 
 // source: https://tanstack.com/query/v4/docs/framework/react/examples/react-router?path=examples%2Freact%2Freact-router%2Fsrc%2Froutes%2Froot.jsx&panel=code
 export const routes: RouteObject[] = [
@@ -18,7 +18,7 @@ export const routes: RouteObject[] = [
         },
       },
       PosterHallLayoutRoute([SignInRoute]),
-      SidebarLayoutRoute([{ path: "/bookings", Component: Fragment }]),
+      SidebarLayoutRoute([BookingsRoute]),
     ],
   },
 

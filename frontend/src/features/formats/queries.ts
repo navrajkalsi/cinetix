@@ -10,6 +10,13 @@ export const queries = {
   one: (id: number) =>
     queryOptions({
       queryKey: ["formats", id] as const,
-      queryFn: ({ signal }) => api.getOne(id, signal),
+      queryFn: async ({ client }) => {
+        const list = await client.query(queries.all);
+        const ret = list.find((format) => format.id === id);
+        if (ret) return ret;
+        console.log("format id not found");
+        throw Error("Not Found");
+      },
+      retry: false,
     }),
 };

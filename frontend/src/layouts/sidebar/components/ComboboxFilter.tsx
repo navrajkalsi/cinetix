@@ -18,34 +18,26 @@ import { cn } from "cn";
 import type { Movie } from "@/features/movies/types";
 import type { Location } from "@/features/locations/types";
 
-type Props =
-  | {
-    // type of combobox filter
-    type: "Movie";
-    // selected value
-    value?: Movie;
-    // all possible values
-    list: Movie[];
-    onValueChange: (value?: Movie) => void;
-  }
-  | {
-    type: "Location";
-    value?: Location;
-    list: Location[];
-    onValueChange: (value?: Location) => void;
-  };
+type Entity = Movie | Location;
 
-type Entity = Exclude<Props["value"], undefined>;
+interface Props<E extends Entity> {
+  type: "Movie" | "Location";
+  // selected value
+  value?: E;
+  // all possible values
+  list: E[];
+  onValueChange: (value?: E) => void;
+}
 
-export default function ComboboxFilter({
+export default function ComboboxFilter<E extends Entity>({
   type,
   value,
   list,
   onValueChange,
-}: Props) {
+}: Props<E>) {
   // trimmed query in inputhandler
   const [query, setQuery] = useState("");
-  const queryLower = query.toLowerCase();
+  const queryLower = query.toLowerCase().trim();
 
   // memoized filtered items, at most 5 items
   const filtered = useMemo(
@@ -56,12 +48,11 @@ export default function ComboboxFilter({
 
   return (
     <Combobox
-      id={type.toLowerCase() + "-combobox"}
-      itemToStringLabel={(entity: Entity) => entity.name}
-      itemToStringValue={(entity: Entity) => entity.id.toString()}
-      isItemEqualToValue={(i: Entity, v: Entity) => i.id === v.id}
+      itemToStringLabel={(entity: E) => entity.name}
+      itemToStringValue={(entity: E) => entity.id.toString()}
+      isItemEqualToValue={(i: E, v: E) => i.id === v.id}
       items={filtered}
-      filter={undefined} // filtering is manually handled
+      filter={null} // filtering is manually handled
       onInputValueChange={setQuery}
       onValueChange={(v) => onValueChange(v ?? undefined)}
       value={value ?? null}
@@ -72,8 +63,8 @@ export default function ComboboxFilter({
         <ComboboxEmpty>No matches found.</ComboboxEmpty>
         <ComboboxList>
           <ComboboxCollection>
-            {(item: Entity) => (
-              <ComboboxItem key={item.external_id} value={item} className="p-2">
+            {(item: E) => (
+              <ComboboxItem key={item.id} value={item} className="p-2">
                 <Item size="sm" className="p-0">
                   <ItemContent
                     className={cn(
@@ -83,8 +74,8 @@ export default function ComboboxFilter({
                   >
                     <ItemTitle>{item.name}</ItemTitle>
                     <ItemDescription className="text-xs">
-                      {type === "Location" && item.address}
-                      {type === "Movie" &&
+                      {"address" in item && item.address}
+                      {"release_date" in item &&
                         item.release_date !== null &&
                         // show release year if available
                         item.release_date.split("-", 1)[0]}

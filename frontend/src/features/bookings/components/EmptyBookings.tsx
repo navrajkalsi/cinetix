@@ -17,19 +17,11 @@ import {
 interface Props {
   // Active filters.
   filters: FiltersFull;
-  // Does the page show future bookings.
-  future?: boolean;
   // Active page for choosing valid filters.
   activePage: Page;
 }
 
-export default function EmtpyBookings({
-  filters,
-  future = false,
-  activePage,
-}: Props) {
-  const year =
-    filters.year !== undefined ? filters.year : new Date().getFullYear();
+export default function EmtpyBookings({ filters, activePage }: Props) {
   const validFilters = PageFilters[activePage];
 
   return (
@@ -42,9 +34,9 @@ export default function EmtpyBookings({
         <EmptyTitle>Houseempty!</EmptyTitle>
 
         <EmptyDescription>
-          No {future && "upcoming or recent"} bookings found
-          {validFilters.includes("year") && (
-            <FilterText filter="yearBooking" data={year} />
+          No bookings found
+          {validFilters.includes("year") && filters.year && (
+            <FilterText filter="yearBooking" data={filters.year} />
           )}
           {validFilters.includes("movie") && filters.movie && (
             <FilterText filter="movie" data={filters.movie.name} />

@@ -15,6 +15,13 @@ from maps.client import search_place
 from tmdb.client import search_movie
 
 
+def read_booking_years(user: User, session: SessionDep) -> Sequence[int]:
+    """Returns all the years that have a booking listed in them for the provided user."""
+
+    years = [booking.date.year for booking in read_bookings(user, session)]
+    return list(set(years))
+
+
 def read_booking(id: int, user: User, session: SessionDep) -> BookingRead | None:
     """Returns the booking with the provided `id`, if found and if the `user_id` matches the supplied user."""
 
@@ -26,52 +33,30 @@ def read_booking(id: int, user: User, session: SessionDep) -> BookingRead | None
 
 
 def read_bookings(
-    year: int | None,
-    movie_id: int | None,
-    location_id: int | None,
-    format_id: int | None,
     user: User,
     session: SessionDep,
-    include_future: bool = False,
+    year: int | None = None,
 ) -> Sequence[BookingRead]:
-    """Returns all the bookings for a user that satisfy the supplied filters.
+    """Returns all the bookings for a user from the supplied year.
 
     Args:
         year: Year the returned bookings should be from.
             If no `year` is provided, bookings from all years are returned.
-        movie_id: Return bookings for only certain movie.
-        location_id: Return bookings for only certain location.
-        format_id: Return bookings for only certain format.
-        include_future: Flag to include bookings from future years as well with the provided `year`.
-            If `year` is not provided, this flag is ignored.
 
     Returns:
-        A sequence of bookings that satisfy all the provided filters,
-        ordered by the date and time of the booking.
-        The sequence may be empty if no entries satisfy the filters.
+        A sequence of bookings ordered by the date of the booking.
     """
 
     statement = select(Booking).where(Booking.user_id == user.id)
 
     if year:
-        if include_future:
-            statement = statement.where(Booking.date >= date(year, 1, 1))
-        else:
-            statement = statement.where(
-                Booking.date >= date(year, 1, 1),
-                Booking.date < date(year + 1, 1, 1),
-            )
-
-    if movie_id:
-        statement = statement.where(Booking.movie_id == movie_id)
-    if location_id:
-        statement = statement.where(Booking.location_id == location_id)
-    if format_id:
-        statement = statement.where(Booking.format_id == format_id)
+        statement = statement.where(
+            Booking.date >= date(year, 1, 1),
+            Booking.date < date(year + 1, 1, 1),
+        )
 
     # order
     bookings = session.execute(statement.order_by(desc(Booking.date))).all()
-
     return [BookingRead.model_validate(booking[0]) for booking in bookings]
 
 

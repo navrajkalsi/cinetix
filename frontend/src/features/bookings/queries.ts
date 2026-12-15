@@ -18,4 +18,8 @@ export const queries = {
       },
       retry: false,
     }),
+  years: queryOptions({
+    queryKey: ["bookings", "years"] as const,
+    queryFn: ({ signal }) => api.getYears(signal),
+  }),
 };

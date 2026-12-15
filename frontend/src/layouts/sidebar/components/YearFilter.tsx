@@ -1,72 +1,52 @@
-import { useRef, useState, type ChangeEvent } from "react";
-import { Button } from "@/components/ui/button";
-import { CheckIcon, XIcon } from "lucide-react";
 import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group";
-
-const minYear = 2000;
-const maxYear = new Date().getFullYear() + 1;
+  Select,
+  SelectContent,
+  SelectGroup,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { useState } from "react";
+import { cn } from "cn";
+import { today } from "@/constants";
 
 interface Props {
   value?: number;
-  onValueChange: (v?: number) => void;
+  years: number[];
+  onValueChange: (value?: number) => void;
 }
 
-export default function YearFilter({ value, onValueChange }: Props) {
-  const [inputValue, setInputValue] = useState(value);
-  const input = useRef<HTMLInputElement | null>(null);
-  const dirty = inputValue !== value;
-
-  const updateValue = (e: ChangeEvent<HTMLInputElement>) =>
-    setInputValue(
-      Number.isNaN(e.target.valueAsNumber) &&
-        !Number.isInteger(e.target.valueAsNumber)
-        ? undefined
-        : e.target.valueAsNumber,
-    );
-
-  const handleClick = (newValue?: number) => {
-    if (!input.current) return; // skip
-    if (newValue && !input.current.reportValidity()) return; // invalid
-    onValueChange(newValue);
-    setInputValue(newValue);
-  };
-
-  // useEffect(() => setInputValue(value), [value]);
+export default function YearFilter({ value, years, onValueChange }: Props) {
+  const [open, setOpen] = useState(false);
 
   return (
-    <InputGroup>
-      <InputGroupInput
-        type="number"
-        placeholder="Year"
-        value={inputValue ?? ""}
-        min={minYear}
-        max={maxYear}
-        onChange={updateValue}
-        className="no-stepper"
-        ref={input}
-      />
-
-      <InputGroupAddon align="inline-end">
-        {dirty && (
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={() => handleClick(inputValue)}
-          >
-            <CheckIcon />
-          </Button>
-        )}
-
-        {!dirty && value && (
-          <Button variant="ghost" size="icon-sm" onClick={() => handleClick()}>
-            <XIcon />
-          </Button>
-        )}
-      </InputGroupAddon>
-    </InputGroup>
+    <Select
+      itemToStringLabel={(y: number) => y.toString()}
+      itemToStringValue={(y: number) => y.toString()}
+      isItemEqualToValue={(i, v) => i === v}
+      onValueChange={(v) => onValueChange(v ?? undefined)}
+      value={value ?? null}
+      open={open}
+      onOpenChange={setOpen}
+      highlightItemOnHover
+    >
+      <SelectTrigger
+        className={cn("w-full", open && "border-ring ring-2 ring-primary/20")}
+      >
+        <SelectValue placeholder="Year" />
+      </SelectTrigger>
+      <SelectContent alignItemWithTrigger={false}>
+        <SelectGroup>
+          <SelectItem value={undefined} className="text-muted-foreground">
+            Year
+          </SelectItem>
+          {years.map((year) => (
+            <SelectItem key={year} value={year}>
+              {year === today.getFullYear() ? year + " & upcoming" : year}
+            </SelectItem>
+          ))}
+        </SelectGroup>
+      </SelectContent>
+    </Select>
   );
 }

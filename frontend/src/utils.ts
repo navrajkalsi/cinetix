@@ -19,6 +19,10 @@ export function parseDate(date: string) {
   return format(parseISO(date), "E MMM d, y");
 }
 
+export function formatDate(date: Date) {
+  return format(date, "E MMM d, y");
+}
+
 export function parseTime(time: string) {
   return format(parse(time, "HH:mm:ss", new Date()), "h:mm a");
 }

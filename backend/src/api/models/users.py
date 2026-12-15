@@ -1,6 +1,6 @@
 from typing import override
 
-from sqlmodel import Field, SQLModel
+from sqlmodel import Field, Relationship, SQLModel
 
 
 class UserRead(SQLModel):

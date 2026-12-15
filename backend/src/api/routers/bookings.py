@@ -8,6 +8,7 @@ from api.models.bookings import BookingCreate, BookingRead
 from api.operations.bookings import (
     create_booking,
     read_booking,
+    read_booking_years,
     read_bookings,
     remove_booking,
 )
@@ -17,6 +18,13 @@ router = APIRouter(
     prefix="/bookings",
     tags=["bookings"],
 )
+
+
+@router.get("/years")
+def get_booking_years(user: CurrentUser, session: SessionDep) -> Sequence[int]:
+    """Returns all the years that have a booking listed in them."""
+
+    return read_booking_years(user, session)
 
 
 @router.get("/{id}")
@@ -41,27 +49,10 @@ def get_bookings(
             description="Year the returned booking should be from. If no provided, bookings from all the years are returned."
         ),
     ] = None,
-    movie_id: Annotated[
-        int | None, Query(description="Return bookings for only certain movie.")
-    ] = None,
-    location_id: Annotated[
-        int | None, Query(description="Return bookings for only certain location.")
-    ] = None,
-    format_id: Annotated[
-        int | None, Query(description="Return bookings for only certain format.")
-    ] = None,
-    include_future: Annotated[
-        bool,
-        Query(
-            description="Include bookings from future years as well with the provided `year`. If `year` is not provided, this filter is ignored."
-        ),
-    ] = False,
 ) -> Sequence[BookingRead]:
-    """Returns the list of all bookings in the database that satisfy the supplied filters."""
+    """Returns the list of all bookings in the database from the provided year."""
 
-    return read_bookings(
-        year, movie_id, location_id, format_id, user, session, include_future
-    )
+    return read_bookings(user, session, year)
 
 
 @router.post("/")

@@ -8,3 +8,4 @@ export const tmdbPosterSizes = [
   "w780",
 ] as const;
 export const mapsKey = "AIzaSyBXmTWlDVPBKtxFm2pejH0CII8jGJZ6vvU";
+export const today = new Date();

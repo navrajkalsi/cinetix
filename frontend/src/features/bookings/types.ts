@@ -24,13 +24,9 @@ export interface Booking extends BookingBase {
 export interface BookingCreate extends BookingBase { }
 
 // Model with included references.
-export interface BookingFull extends Booking {
+export interface BookingFull extends Omit<Booking, "date"> {
+  date: Date;
   movie: Movie;
   location: Location;
   format: Format;
-}
-
-export interface LoaderData {
-  // All the bookings, without any filters applied.
-  bookings: BookingFull[];
 }

@@ -1,43 +1,35 @@
-import { useLoaderData, useOutletContext } from "react-router";
+import { useOutletContext } from "react-router";
 import { useEffect, useRef } from "react";
-import type { LoaderData } from "./types";
-import type { FiltersFull } from "@/layouts/sidebar/types";
+import type { OutletData } from "@/layouts/sidebar/types";
 import useFilters from "@/hooks/useFilters";
 import EmtpyBookings from "./components/EmptyBookings";
-import { parseISO } from "date-fns";
 import { FilterText } from "@/components/FilterText";
 import { Separator } from "@/components/ui/separator";
 import BookingCard from "./components/BookingCard";
-
-const today = new Date();
+import { today } from "@/constants";
 
 // The filtering is done in not done in the loader as we need access to parsed filters which the
 // sidebar parent layout provides via an OutletContext
 export default function Bookings() {
-  const { bookings }: LoaderData = useLoaderData();
-  const filters: FiltersFull = useOutletContext();
+  const { userData, filters }: OutletData = useOutletContext();
   const list = useRef<HTMLDivElement | null>(null);
-  // are future bookings included
-  const future = !filters.year;
+  const filtered = useFilters(userData.bookings, filters, "Bookings");
+  const showUpcoming = !filters.year || filters.year === today.getFullYear();
 
-  const filtered = useFilters(bookings, filters, "Bookings", future);
-
-  // reset scroll on bookings and filters change
+  // reset scroll on filters change
   useEffect(() => {
     if (list.current) list.current.scrollLeft = 0;
-  }, [bookings, filters]);
+  }, [filters]);
 
   if (!filtered.length)
-    return (
-      <EmtpyBookings filters={filters} future={future} activePage="Bookings" />
-    );
+    return <EmtpyBookings filters={filters} activePage="Bookings" />;
 
   // separate out filtered bookings
-  const upcomingBookings = future
-    ? filtered.filter((booking) => parseISO(booking.date) > today)
+  const upcomingBookings = showUpcoming
+    ? filtered.filter((booking) => booking.date > today)
     : [],
-    recentBookings = future
-      ? filtered.filter((booking) => parseISO(booking.date) <= today)
+    recentBookings = showUpcoming
+      ? filtered.filter((booking) => booking.date <= today)
       : filtered;
 
   const handleWheel = (e: React.WheelEvent<HTMLElement>) =>
@@ -47,11 +39,10 @@ export default function Bookings() {
     <div className="size-full flex flex-col overflow-auto justify-center">
       <div className="font-heading m-8 text-xl flex justify-between items-center">
         <span>
-          {future ? "Upcoming and recent bookings " : "Bookings "}
-          <FilterText
-            filter="yearBooking"
-            data={filters.year ?? today.getFullYear()}
-          />
+          Bookings
+          {filters.year && (
+            <FilterText filter="yearBooking" data={filters.year} />
+          )}
           {filters.location && (
             <FilterText filter="location" data={filters.location.name} />
           )}

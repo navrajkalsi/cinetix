@@ -165,11 +165,13 @@ function filtersGroup(
   setOpen: (open: boolean) => void,
 ) {
   const validFilters = PageFilters[activePage];
-  const [movies, locations, formats] = userData;
 
   // active filters
   const activeCount =
-    (filters.year ? 1 : 0) + (filters.movie ? 1 : 0) + (filters.location ? 1 : 0) + (filters.format ? 1 : 0);
+    (filters.year ? 1 : 0) +
+    (filters.movie ? 1 : 0) +
+    (filters.location ? 1 : 0) +
+    (filters.format ? 1 : 0);
 
   if (!open && activeCount)
     return (
@@ -199,6 +201,7 @@ function filtersGroup(
           {validFilters.includes("year") && (
             <YearFilter
               value={filters.year}
+              years={userData.years}
               onValueChange={(y) => applyFiler({ year: y }, navigate)}
             />
           )}
@@ -207,7 +210,7 @@ function filtersGroup(
             <ComboboxFilter
               type="Movie"
               value={filters.movie}
-              list={movies}
+              list={userData.movies}
               onValueChange={(m) => applyFiler({ movie: m?.id }, navigate)}
             />
           )}
@@ -216,7 +219,7 @@ function filtersGroup(
             <ComboboxFilter
               type="Location"
               value={filters.location}
-              list={locations}
+              list={userData.locations}
               onValueChange={(l) => applyFiler({ location: l?.id }, navigate)}
             />
           )}
@@ -224,7 +227,7 @@ function filtersGroup(
           {validFilters.includes("format") && (
             <FormatFilter
               value={filters.format}
-              formats={formats}
+              formats={userData.formats}
               onValueChange={(f) => applyFiler({ format: f?.id }, navigate)}
             />
           )}

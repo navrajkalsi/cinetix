@@ -48,8 +48,11 @@ export const PageFilters: Record<Page, readonly Filter[]> = {
   Formats: ["year", "movie", "location"],
 };
 
-// All records present for the logged in user only.
-export interface UserData {
+// bookings with applied filters for the specified page.
+// the years and other look up models listed are derived from the said filtered bookings.
+export interface FilteredData {
+  filters: FiltersFull;
+  activePage: Page;
   bookings: BookingFull[];
   // generated in loader so that all the future booking years are stored as current year
   // this is to display a filter of "thisyear and upcoming"
@@ -60,15 +63,8 @@ export interface UserData {
 }
 
 export interface LoaderData {
-  filters: FiltersFull;
   user: User;
-  userData: UserData;
   // Full stats with movie,location and format models.
   statsFull: StatsFull;
-  activePage?: Page;
-}
-
-export interface OutletData {
-  userData: UserData;
-  filters: FiltersFull;
+  filteredData: FilteredData;
 }

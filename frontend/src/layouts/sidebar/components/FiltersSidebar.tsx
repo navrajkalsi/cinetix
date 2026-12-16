@@ -26,8 +26,8 @@ import {
   PageKeys,
   Pages,
   type Filter,
+  type FilteredData,
   type Filters,
-  type FiltersFull,
   type LoaderData,
   type Page,
 } from "../types";
@@ -38,15 +38,15 @@ import { useNavigate, type NavigateFunction } from "react-router";
 import ComboboxFilter from "./ComboboxFilter";
 
 export default function FiltersSidebar({
-  filters,
   user,
-  userData,
   statsFull,
-  activePage,
-}: Omit<LoaderData, "defaultOpen">) {
+  filteredData,
+}: LoaderData) {
   const { open, setOpen, toggleSidebar } = useSidebar();
   const [statsOpen, setStatsOpen] = useState(false);
   const navigate = useNavigate();
+  const activePage = filteredData.activePage;
+  const filters = filteredData.filters;
 
   return (
     <>
@@ -68,15 +68,7 @@ export default function FiltersSidebar({
         <SidebarContent className="gap-5">
           {pagesGroup(navigate, activePage)}
           <SidebarSeparator className="bg-muted-foreground h-0.5 rounded-full" />
-          {activePage &&
-            filtersGroup(
-              filters,
-              userData,
-              activePage,
-              navigate,
-              open,
-              setOpen,
-            )}
+          {filtersGroup(filteredData, navigate, open, setOpen)}
         </SidebarContent>
 
         <SidebarFooter>
@@ -94,7 +86,7 @@ export default function FiltersSidebar({
                 </SidebarMenuItem>
                 <SidebarMenuItem>
                   <SidebarMenuButton
-                    tooltip={`Stats for ${filters && "year" in filters && filters.year ? filters.year : "all years"}`}
+                    tooltip={`Stats for ${filters.year ?? "all years"}`}
                     onClick={() => setStatsOpen(true)}
                   >
                     <ChartSplineIcon />
@@ -157,14 +149,13 @@ function pagesGroup(navigate: NavigateFunction, activePage?: Page) {
 
 // Hidden when the sidebar is collapsed.
 function filtersGroup(
-  filters: FiltersFull,
-  userData: LoaderData["userData"],
-  activePage: Page,
+  filteredData: FilteredData,
   navigate: NavigateFunction,
   open: boolean,
   setOpen: (open: boolean) => void,
 ) {
-  const validFilters = PageFilters[activePage];
+  const validFilters = PageFilters[filteredData.activePage];
+  const filters = filteredData.filters;
 
   // active filters
   const activeCount =
@@ -201,7 +192,7 @@ function filtersGroup(
           {validFilters.includes("year") && (
             <YearFilter
               value={filters.year}
-              years={userData.years}
+              years={filteredData.years}
               onValueChange={(y) => applyFiler({ year: y }, navigate)}
             />
           )}
@@ -210,7 +201,7 @@ function filtersGroup(
             <ComboboxFilter
               type="Movie"
               value={filters.movie}
-              list={userData.movies}
+              list={filteredData.movies}
               onValueChange={(m) => applyFiler({ movie: m?.id }, navigate)}
             />
           )}
@@ -219,7 +210,7 @@ function filtersGroup(
             <ComboboxFilter
               type="Location"
               value={filters.location}
-              list={userData.locations}
+              list={filteredData.locations}
               onValueChange={(l) => applyFiler({ location: l?.id }, navigate)}
             />
           )}
@@ -227,7 +218,7 @@ function filtersGroup(
           {validFilters.includes("format") && (
             <FormatFilter
               value={filters.format}
-              formats={userData.formats}
+              formats={filteredData.formats}
               onValueChange={(f) => applyFiler({ format: f?.id }, navigate)}
             />
           )}

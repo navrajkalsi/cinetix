@@ -16,7 +16,7 @@ export function showUserToast(name: string) {
 }
 
 export function parseDate(date: string) {
-  return format(parseISO(date), "E MMM d, y");
+  return parseISO(date);
 }
 
 export function formatDate(date: Date) {
@@ -24,7 +24,11 @@ export function formatDate(date: Date) {
 }
 
 export function parseTime(time: string) {
-  return format(parse(time, "HH:mm:ss", new Date()), "h:mm a");
+  return parse(time, "HH:mm:ss", new Date());
+}
+
+export function formatTime(time: Date) {
+  return format(time, "h:mm a");
 }
 
 export function shuffle<T>(arr: T[]): T[] {

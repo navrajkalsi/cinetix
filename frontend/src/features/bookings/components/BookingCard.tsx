@@ -14,7 +14,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { formatDate, parseTime } from "@/utils";
+import { formatDate, formatTime } from "@/utils";
 import type { BookingFull } from "../types";
 import { tmdbBaseUrl, tmdbPosterSizes } from "@/constants";
 
@@ -102,7 +102,7 @@ export default function BookingCard({
             `/formats/${booking.format_id}`,
           )}
           {getItem(formatDate(booking.date), "Date")}
-          {booking.time && getItem(parseTime(booking.time), "Time")}
+          {booking.time && getItem(formatTime(booking.time), "Time")}
           {booking.price && getItem(`$${booking.price}`, "Price")}
           {booking.external_id && getItem(booking.external_id, "Booking ID")}
           {booking.seats.length > 0 &&

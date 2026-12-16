@@ -1,19 +1,17 @@
 import { useOutletContext } from "react-router";
 import { useEffect, useRef } from "react";
-import type { OutletData } from "@/layouts/sidebar/types";
-import useFilters from "@/hooks/useFilters";
 import EmtpyBookings from "./components/EmptyBookings";
 import { FilterText } from "@/components/FilterText";
 import { Separator } from "@/components/ui/separator";
 import BookingCard from "./components/BookingCard";
 import { today } from "@/constants";
+import type { FilteredData } from "@/layouts/sidebar/types";
 
 // The filtering is done in not done in the loader as we need access to parsed filters which the
 // sidebar parent layout provides via an OutletContext
 export default function Bookings() {
-  const { userData, filters }: OutletData = useOutletContext();
+  const { filters, bookings }: FilteredData = useOutletContext();
   const list = useRef<HTMLDivElement | null>(null);
-  const filtered = useFilters(userData.bookings, filters, "Bookings");
   const showUpcoming = !filters.year || filters.year === today.getFullYear();
 
   // reset scroll on filters change
@@ -21,16 +19,16 @@ export default function Bookings() {
     if (list.current) list.current.scrollLeft = 0;
   }, [filters]);
 
-  if (!filtered.length)
+  if (!bookings.length)
     return <EmtpyBookings filters={filters} activePage="Bookings" />;
 
   // separate out filtered bookings
   const upcomingBookings = showUpcoming
-    ? filtered.filter((booking) => booking.date > today)
+    ? bookings.filter((booking) => booking.date > today)
     : [],
     recentBookings = showUpcoming
-      ? filtered.filter((booking) => booking.date <= today)
-      : filtered;
+      ? bookings.filter((booking) => booking.date <= today)
+      : bookings;
 
   const handleWheel = (e: React.WheelEvent<HTMLElement>) =>
     (e.currentTarget.scrollLeft += e.deltaY);

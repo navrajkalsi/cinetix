@@ -1,4 +1,3 @@
-import type { LoaderData } from "@/loaders";
 import {
   Empty,
   EmptyContent,
@@ -6,22 +5,25 @@ import {
   EmptyHeader,
   EmptyMedia,
   EmptyTitle,
-} from "./ui/empty";
+} from "@/components/ui/empty";
 import { TrashIcon } from "lucide-react";
-import { FilterText } from "./FilterText";
+import { FilterText } from "@/components/FilterText";
+import {
+  PageFilters,
+  type FiltersFull,
+  type Page,
+} from "@/layouts/sidebar/types";
 
 interface Props {
-  // exlude null filters for bookingsnew page
-  filters: Exclude<LoaderData["filters"], null>;
-  future?: boolean;
+  // Active filters.
+  filters: FiltersFull;
+  // Active page for choosing valid filters.
+  activePage: Page;
 }
 
-export default function EmtpyBookings({ filters, future = false }: Props) {
-  const year = future
-    ? new Date().getFullYear()
-    : "year" in filters
-      ? filters.year
-      : undefined;
+export default function EmtpyBookings({ filters, activePage }: Props) {
+  const validFilters = PageFilters[activePage];
+
   return (
     <Empty className="border border-dashed size-fit m-auto flex-initial bg-background/80">
       <EmptyHeader>
@@ -32,16 +34,18 @@ export default function EmtpyBookings({ filters, future = false }: Props) {
         <EmptyTitle>Houseempty!</EmptyTitle>
 
         <EmptyDescription>
-          No {future && "upcoming or recent"} bookings found
-          {year && <FilterText filter="year-booking" data={year} />}
-          {"movieId" in filters && (
-            <FilterText filter="movieId" data={filters.movieId} />
+          No bookings found
+          {validFilters.includes("year") && filters.year && (
+            <FilterText filter="yearBooking" data={filters.year} />
           )}
-          {"locationId" in filters && (
-            <FilterText filter="locationId" data={filters.locationId} />
+          {validFilters.includes("movie") && filters.movie && (
+            <FilterText filter="movie" data={filters.movie.name} />
           )}
-          {"formatId" in filters && (
-            <FilterText filter="formatId" data={filters.formatId} />
+          {validFilters.includes("location") && filters.location && (
+            <FilterText filter="location" data={filters.location.name} />
+          )}
+          {validFilters.includes("format") && filters.format && (
+            <FilterText filter="format" data={filters.format.name} />
           )}
         </EmptyDescription>
       </EmptyHeader>

@@ -9,7 +9,7 @@ export default function Grid() {
 
   return (
     <div className="grid grid-cols-4 size-full max-w-full max-h-full overflow-auto gap-12 p-8 pt-16">
-      {activePage === "Movies" &&
+      {activePage === "movies" &&
         movies.map((movie, i) => (
           <ListItem key={i} title={movie.name} page={"/movies/" + movie.id}>
             <img
@@ -19,7 +19,7 @@ export default function Grid() {
           </ListItem>
         ))}
 
-      {activePage === "Locations" &&
+      {activePage === "locations" &&
         locations.map((location, i) => (
           <ListItem
             key={i}
@@ -34,7 +34,7 @@ export default function Grid() {
           </ListItem>
         ))}
 
-      {activePage === "Formats" &&
+      {activePage === "formats" &&
         formats.map((format, i) => (
           <ListItem key={i} title={format.name} page={"/formats/" + format.id}>
             {format.name

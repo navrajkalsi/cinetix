@@ -1,5 +1,3 @@
-import useBookingComplete from "@/hooks/useBookingCompelete";
-import type { Booking } from "@/models/bookings";
 import { Link } from "react-router";
 import {
   ArmchairIcon,
@@ -12,23 +10,24 @@ import {
   VideoIcon,
   type LucideIcon,
 } from "lucide-react";
-import { parseDate, parseTime } from "@/utils";
+import { formatDate, formatTime } from "@/utils";
 import { Fragment } from "react/jsx-runtime";
-import type { Entity } from "@/layouts/DetailsLayout";
+import type { BookingFull } from "@/features/bookings/types";
+import type { FiltersFull, Page } from "@/layouts/sidebar/types";
+import { tmdbBaseUrl, tmdbPosterSizes } from "@/constants";
 
 interface Props {
-  booking: Booking;
+  booking: BookingFull;
   // what page are the bookings being shown for
-  primary: Entity["type"];
-  // further fields to hide, in addition to primary
-  secondary: Entity["type"][];
+  activePage: Page;
+  // further fields to hide, in addition to primary from active filters
+  filters: FiltersFull;
 }
 
-export default function BookingItem({ booking, primary, secondary }: Props) {
-  const complete = useBookingComplete(booking);
-  const movie = complete.movie;
-  const location = complete.location;
-  const format = complete.format;
+export default function BookingItem({ booking, activePage, filters }: Props) {
+  const movie = booking.movie;
+  const location = booking.location;
+  const format = booking.format;
 
   // blank labels to render at end to maintain consistent height of the item
   let blanks = 0;
@@ -40,11 +39,11 @@ export default function BookingItem({ booking, primary, secondary }: Props) {
 
   return (
     <div className="bg-background/80 rounded-5xl flex gap-4 p-4 h-fit m-1 max-w-full">
-      {primary !== "movie" && (
+      {activePage !== "movies" && (
         <div
           className="aspect-2/3 rounded-xl max-h-full h-full w-auto bg-center bg-cover"
           style={{
-            backgroundImage: `url(https://image.tmdb.org/t/p/w154${movie.poster_path})`,
+            backgroundImage: `url(${tmdbBaseUrl + tmdbPosterSizes[1] + movie.poster_path})`,
           }}
           aria-hidden
         />
@@ -52,22 +51,22 @@ export default function BookingItem({ booking, primary, secondary }: Props) {
 
       <div className="flex flex-col gap-5 p-2.5 w-full min-w-0 h-fit max-w-full">
         <div className="text-xl flex items-center min-w-0 w-full overflow-hidden gap-2.5">
-          {primary !== "movie" &&
-            !secondary.includes("movie") &&
+          {activePage !== "movies" &&
+            !filters.movie &&
             linkIcon(movie.name, `/movies/${movie.id}`, VideoIcon)}
-          {primary !== "location" &&
-            !secondary.includes("location") &&
+          {activePage !== "locations" &&
+            !filters.location &&
             linkIcon(location.name, `/locations/${location.id}`, MapPinIcon)}
-          {primary !== "format" &&
-            !secondary.includes("format") &&
+          {activePage !== "formats" &&
+            !filters.format &&
             linkIcon(format.name, `/formats/${format.id}`, FilmIcon)}
         </div>
 
         <div className="grid grid-cols-2 gap-3 text-muted-foreground">
-          {labelIcon(parseDate(booking.date), CalendarDaysIcon)}
+          {labelIcon(formatDate(booking.date), CalendarDaysIcon)}
 
           {booking.time
-            ? labelIcon(parseTime(booking.time), Clock2Icon)
+            ? labelIcon(formatTime(booking.time), Clock2Icon)
             : incrementBlanks()}
 
           {booking.seats.length > 0

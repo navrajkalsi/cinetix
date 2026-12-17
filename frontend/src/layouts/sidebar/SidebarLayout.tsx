@@ -11,7 +11,7 @@ export default function SidebarLayout() {
   return (
     <div className="size-full max-w-full max-h-full flex">
       <SidebarProvider
-        defaultOpen={data.filteredData.activePage === "Bookings"}
+        defaultOpen={data.filteredData.activePage === "bookings"}
       >
         <FiltersSidebar {...data} />
         <Outlet context={{ ...data.filteredData } satisfies FilteredData} />

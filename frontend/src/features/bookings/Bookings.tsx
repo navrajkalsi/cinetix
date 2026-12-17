@@ -1,11 +1,11 @@
 import { useOutletContext } from "react-router";
 import { useEffect, useRef } from "react";
-import EmtpyBookings from "./components/EmptyBookings";
 import { FilterText } from "@/components/FilterText";
 import { Separator } from "@/components/ui/separator";
 import BookingCard from "./components/BookingCard";
 import { today } from "@/constants";
 import type { FilteredData } from "@/layouts/sidebar/types";
+import EmtpyBookings from "@/components/EmptyBookings";
 
 // The filtering is done in not done in the loader as we need access to parsed filters which the
 // sidebar parent layout provides via an OutletContext
@@ -20,7 +20,7 @@ export default function Bookings() {
   }, [filters]);
 
   if (!bookings.length)
-    return <EmtpyBookings filters={filters} activePage="Bookings" />;
+    return <EmtpyBookings filters={filters} activePage="bookings" />;
 
   // separate out filtered bookings
   const upcomingBookings = showUpcoming

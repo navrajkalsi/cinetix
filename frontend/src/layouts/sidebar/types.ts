@@ -9,10 +9,17 @@ import {
   FileVideoCameraIcon,
   FilmIcon,
   MapPinIcon,
+  PlusIcon,
   type LucideIcon,
 } from "lucide-react";
 
-export const PageKeys = ["Bookings", "Movies", "Locations", "Formats"] as const;
+export const PageKeys = [
+  "bookings",
+  "movies",
+  "locations",
+  "formats",
+  "create",
+] as const;
 export type Page = (typeof PageKeys)[number];
 
 export interface PageExtended {
@@ -21,10 +28,11 @@ export interface PageExtended {
 }
 
 export const Pages: Record<Page, PageExtended> = {
-  Bookings: { path: "/bookings", icon: FileVideoCameraIcon },
-  Movies: { path: "/movies", icon: ClapperboardIcon },
-  Locations: { path: "/locations", icon: MapPinIcon },
-  Formats: { path: "/formats", icon: FilmIcon },
+  bookings: { path: "/bookings", icon: FileVideoCameraIcon },
+  movies: { path: "/movies", icon: ClapperboardIcon },
+  locations: { path: "/locations", icon: MapPinIcon },
+  formats: { path: "/formats", icon: FilmIcon },
+  create: { path: "/create", icon: PlusIcon },
 };
 
 export const FilterKeys = ["year", "movie", "location", "format"] as const;
@@ -42,10 +50,11 @@ export interface FiltersFull extends Partial<
 }
 
 export const PageFilters: Record<Page, readonly Filter[]> = {
-  Bookings: ["year", "location", "format"],
-  Movies: ["location", "format"],
-  Locations: ["year", "movie", "format"],
-  Formats: ["year", "movie", "location"],
+  bookings: ["year", "location", "format"],
+  movies: ["location", "format"],
+  locations: ["year", "movie", "format"],
+  formats: ["year", "movie", "location"],
+  create: [],
 };
 
 // bookings with applied filters for the specified page.

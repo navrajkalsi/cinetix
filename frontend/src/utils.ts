@@ -54,3 +54,7 @@ export function shuffle<T>(arr: T[]): T[] {
 
   return ret;
 }
+
+export function capitalize(s: string) {
+  return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+}

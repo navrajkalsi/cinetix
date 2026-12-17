@@ -1,0 +1,224 @@
+// allows upto 3 upper or lowercase letters, followed by optional '-', and upto 3 digits per seat
+const seatPattern = /^[A-Za-z]{1,3}-?[0-9]{1,3}$/;
+const maxSeats = 20; // allow max 20 seats
+
+interface Props {
+  onConfirm: (complete: BookingComplete) => void;
+  disable: boolean;
+}
+
+export default function BookingForm({ onConfirm, disable }: Props) {
+  const [focusLast, setFocusLast] = useState(false); // state to determine when to focus on last seat input
+  const [movies, locations] = useLookupArrays();
+
+  const form = useForm<Infered>({
+    resolver: zodResolver(schema),
+    disabled: disable,
+  });
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "seats",
+  });
+
+  // issubmitting is checked as that covers posting movie and location
+  const disabled = form.formState.isSubmitting || disable;
+
+  async function onSubmit(data: Infered) {
+    // check lookup arrays for movie and location first
+    let movie = movies.find(
+      (movie) => movie.external_id === data.movie.external_id,
+    );
+    if (!movie) {
+      try {
+        movie = (await postMovie(data.movie)) as Movie;
+      } catch {
+        return showErrorToast(
+          "Failed to register the movie. Please try again.",
+        );
+      }
+    }
+
+    let location = locations.find(
+      (location) => location.external_id === data.location.external_id,
+    );
+    if (!location) {
+      try {
+        location = (await postLocation(data.location)) as Location;
+      } catch {
+        return showErrorToast(
+          "Failed to register the location. Please try again.",
+        );
+      }
+    }
+
+    const dateString = data.date.toISOString().split("T", 1)[0];
+
+    const booking: BookingComplete = {
+      id: 0, // temp
+      external_id: data.id ?? null,
+      date: dateString,
+      time: data.time ? data.time + ":00" : null,
+      seats: data.seats ?? [],
+      price: data.price ?? null,
+      movie_id: movie.id,
+      location_id: location.id,
+      format_id: data.format.id,
+      movie,
+      location,
+      format: data.format,
+      source: "manual",
+    };
+
+    return onConfirm(booking);
+  }
+
+  // appends empty seat only if all the seats present pass validation
+  async function handleSeatAdd() {
+    const valid = await form.trigger("seats");
+    if (!valid) return;
+
+    append(undefined);
+    setFocusLast(true);
+  }
+
+  useEffect(() => {
+    if (!focusLast) return;
+
+    form.setFocus(`seats.${fields.length - 1}`);
+    setFocusLast(false);
+  }, [focusLast, fields.length, form]);
+
+  return (
+    <Card className="mx-auto w-full max-w-xs max-h-3/4 overflow-y-auto shadow-black z-10">
+      <CardHeader>
+        <CardTitle>Create a new Booking</CardTitle>
+        <CardDescription>
+          with saved or new movies and locations.
+        </CardDescription>
+      </CardHeader>
+
+      <CardContent>
+        <form
+          id="booking-form"
+          onSubmit={form.handleSubmit(onSubmit)}
+          className="grid grid-cols-2 gap-5 h-fit"
+        >
+          <Controller
+            name="movie"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <MovieCombobox {...field} fieldState={fieldState} />
+            )}
+          />
+
+          <Controller
+            name="location"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <LocationCombobox {...field} fieldState={fieldState} />
+            )}
+          />
+
+          <Controller
+            name="format"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <FormatSelect {...field} fieldState={fieldState} />
+            )}
+          />
+
+          <Controller
+            name="date"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <DatePicker {...field} fieldState={fieldState} />
+            )}
+          />
+
+          <Controller
+            name="time"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <TimeInput {...field} fieldState={fieldState} />
+            )}
+          />
+
+          <Controller
+            name="price"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <PriceInput {...field} fieldState={fieldState} />
+            )}
+          />
+
+          <Controller
+            name="id"
+            control={form.control}
+            render={({ field, fieldState }) => (
+              <BookingIdInput {...field} fieldState={fieldState} />
+            )}
+          />
+
+          <FieldSet className="col-span-full flex flex-col">
+            <FieldLegend variant="label">Seats</FieldLegend>
+            <FieldDescription className="text-xs">
+              Add upto {maxSeats} seats.
+            </FieldDescription>
+
+            {fields.length > 0 && (
+              <FieldGroup className="grid gap-2.5 grid-cols-2">
+                {fields.map((field, index) => (
+                  <Controller
+                    key={field.id} // must use field.id
+                    name={`seats.${index}`}
+                    control={form.control}
+                    render={({ field, fieldState }) => (
+                      <SeatInput
+                        {...field}
+                        onChange={async (v) => {
+                          field.onChange(v);
+                          await form.trigger("seats"); // validate array for duplicates
+                        }}
+                        fieldState={fieldState}
+                        index={index}
+                        remove={remove}
+                      />
+                    )}
+                  />
+                ))}
+              </FieldGroup>
+            )}
+
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => handleSeatAdd()}
+              disabled={disabled || fields.length >= maxSeats}
+              aria-label="Add seat."
+              className="self-center"
+            >
+              Add Seat
+            </Button>
+
+            {form.formState.errors.seats?.root && (
+              <FieldError errors={[form.formState.errors.seats.root]} />
+            )}
+          </FieldSet>
+        </form>
+      </CardContent>
+
+      <CardFooter>
+        <Button
+          type="submit"
+          form="booking-form"
+          disabled={disabled}
+          className="w-full"
+        >
+          {disabled && <Spinner data-icon="inline-start" />}
+          {disabled ? "Submitting" : "Submit"}
+        </Button>
+      </CardFooter>
+    </Card>
+  );
+}

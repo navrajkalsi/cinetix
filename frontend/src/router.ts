@@ -5,6 +5,7 @@ import { route as PosterHallLayoutRoute } from "./layouts/posterHall/route.ts";
 import { route as SidebarLayoutRoute } from "./layouts/sidebar/route.ts";
 import { route as BookingsRoute } from "./features/bookings/route.ts";
 import { route as GridRoutes } from "./features/grid/route.ts";
+import { route as DetailRoutes } from "./features/details/route.ts";
 
 // source: https://tanstack.com/query/v4/docs/framework/react/examples/react-router?path=examples%2Freact%2Freact-router%2Fsrc%2Froutes%2Froot.jsx&panel=code
 export const routes: RouteObject[] = [
@@ -19,7 +20,7 @@ export const routes: RouteObject[] = [
         },
       },
       PosterHallLayoutRoute([SignInRoute]),
-      SidebarLayoutRoute([BookingsRoute, ...GridRoutes]),
+      SidebarLayoutRoute([BookingsRoute, ...GridRoutes, ...DetailRoutes]),
     ],
   },
 
@@ -36,32 +37,6 @@ export const routes: RouteObject[] = [
   //         { path: ":id", loader: bookingLoader, Component: BookingPage },
   //       ],
   //     },
-  //
-  //     {
-  //       path: "movies",
-  //       children: [
-  //         { index: true, element: <ListLayout entity="movies" /> },
-  //         { path: ":id", loader: movieLoader, Component: Details },
-  //       ],
-  //     },
-  //
-  //     {
-  //       path: "locations",
-  //       children: [
-  //         { index: true, element: <ListLayout entity="locations" /> },
-  //         { path: ":id", loader: locationLoader, Component: Details },
-  //       ],
-  //     },
-  //
-  //     {
-  //       path: "formats",
-  //       children: [
-  //         { index: true, element: <ListLayout entity="formats" /> },
-  //         { path: ":id", loader: formatLoader, Component: Details },
-  //       ],
-  //     },
-  //   ],
-  // },
 ];
 
 export default function router() {

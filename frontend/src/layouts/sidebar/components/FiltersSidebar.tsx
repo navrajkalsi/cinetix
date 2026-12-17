@@ -36,6 +36,7 @@ import FormatFilter from "./FormatFilter";
 import Stats from "@/features/stats/Stats";
 import { useNavigate, type NavigateFunction } from "react-router";
 import ComboboxFilter from "./ComboboxFilter";
+import { capitalize } from "@/utils";
 
 export default function FiltersSidebar({
   user,
@@ -73,7 +74,7 @@ export default function FiltersSidebar({
 
         <SidebarFooter>
           <SidebarMenu>
-            {activePage === "Bookings" && (
+            {activePage === "bookings" && (
               <>
                 <SidebarMenuItem>
                   <SidebarMenuButton
@@ -126,18 +127,20 @@ function pagesGroup(navigate: NavigateFunction, activePage?: Page) {
       <SidebarGroupLabel>Pages</SidebarGroupLabel>
       <SidebarMenu className="gap-2.5">
         {PageKeys.map((key) => {
+          if (key === "create") return <></>;
+          const pageName = capitalize(key);
           const page = Pages[key];
           const Icon = page.icon;
 
           return (
             <SidebarMenuItem key={key}>
               <SidebarMenuButton
-                tooltip={key}
+                tooltip={pageName}
                 isActive={key === activePage}
-                onClick={() => navigate(Pages[key].path)}
+                onClick={() => navigate(page.path)}
               >
                 <Icon />
-                <span>{key}</span>
+                <span>{pageName}</span>
               </SidebarMenuButton>
             </SidebarMenuItem>
           );

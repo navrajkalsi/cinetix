@@ -1,9 +1,13 @@
 import fetchAPI from "@/lib/api";
-import type { Booking } from "./types";
+import type { Booking, BookingCreate } from "./types";
 
 export const api = {
   getAll: async (signal?: AbortSignal) =>
     await fetchAPI<Booking[]>("/bookings/", { signal }),
-  getYears: async (signal?: AbortSignal) =>
-    await fetchAPI<number[]>("/bookings/years", { signal }),
+  add: async (booking: BookingCreate, signal?: AbortSignal) =>
+    await fetchAPI<Booking>("/bookings/", {
+      method: "POST",
+      body: JSON.stringify(booking),
+      signal,
+    }),
 };

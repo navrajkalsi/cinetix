@@ -13,22 +13,24 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import {
+  BadgeCheckIcon,
   ChartSplineIcon,
-  CircleUserIcon,
   FunnelIcon,
+  LogOutIcon,
   PlusIcon,
   SidebarIcon,
 } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import {
   PageFilters,
   PageKeys,
   Pages,
   type Filter,
-  type FilteredData,
   type Filters,
+  type FiltersFull,
   type LoaderData,
+  type OutletData,
   type Page,
 } from "../types";
 import YearFilter from "./YearFilter";
@@ -37,13 +39,25 @@ import Stats from "@/features/stats/Stats";
 import { useNavigate, type NavigateFunction } from "react-router";
 import ComboboxFilter from "./ComboboxFilter";
 import { capitalize } from "@/utils";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import type { User } from "@/features/auth/types";
+import { Button } from "@/components/ui/button";
 
 export default function FiltersSidebar({
   user,
   statsFull,
   filteredData,
 }: LoaderData) {
-  const { open, setOpen, toggleSidebar } = useSidebar();
+  const { open, setOpen, toggleSidebar, isMobile } = useSidebar();
   const [statsOpen, setStatsOpen] = useState(false);
   const navigate = useNavigate();
   const activePage = filteredData.activePage;
@@ -51,8 +65,8 @@ export default function FiltersSidebar({
 
   return (
     <>
-      <Sidebar variant="floating" collapsible="icon">
-        <SidebarHeader>
+      <Sidebar variant="sidebar" collapsible="icon">
+        <SidebarHeader className="my-2">
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton
@@ -68,44 +82,17 @@ export default function FiltersSidebar({
 
         <SidebarContent className="gap-5">
           {pagesGroup(navigate, activePage)}
-          <SidebarSeparator className="bg-muted-foreground h-0.5 rounded-full" />
-          {filtersGroup(filteredData, navigate, open, setOpen)}
+          {PageFilters[activePage].length > 0 && (
+            <>
+              <SidebarSeparator className="bg-muted-foreground h-0.5 rounded-full" />
+              {filtersGroup(filteredData, navigate, open, setOpen)}
+            </>
+          )}
         </SidebarContent>
 
         <SidebarFooter>
-          <SidebarMenu>
-            {activePage === "bookings" && (
-              <>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    tooltip="Create new booking"
-                    onClick={() => navigate("/add")}
-                  >
-                    <PlusIcon />
-                    <span>Add Booking</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    tooltip={`Stats for ${filters.year ?? "all years"}`}
-                    onClick={() => setStatsOpen(true)}
-                  >
-                    <ChartSplineIcon />
-                    <span>Stats</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </>
-            )}
-
-            <SidebarMenuItem>
-              <SidebarMenuButton>
-                <CircleUserIcon />
-                <span>{user.first_name + " " + user.last_name}</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
+          {footer(navigate, activePage, filters, user, isMobile, setStatsOpen)}
         </SidebarFooter>
-
         <SidebarRail />
       </Sidebar>
 
@@ -121,13 +108,13 @@ export default function FiltersSidebar({
   );
 }
 
-function pagesGroup(navigate: NavigateFunction, activePage?: Page) {
+function pagesGroup(navigate: NavigateFunction, activePage: Page) {
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Pages</SidebarGroupLabel>
       <SidebarMenu className="gap-2.5">
         {PageKeys.map((key) => {
-          if (key === "create") return <></>;
+          if (key === "create") return <Fragment key={key} />;
           const pageName = capitalize(key);
           const page = Pages[key];
           const Icon = page.icon;
@@ -152,7 +139,7 @@ function pagesGroup(navigate: NavigateFunction, activePage?: Page) {
 
 // Hidden when the sidebar is collapsed.
 function filtersGroup(
-  filteredData: FilteredData,
+  filteredData: OutletData,
   navigate: NavigateFunction,
   open: boolean,
   setOpen: (open: boolean) => void,
@@ -231,6 +218,96 @@ function filtersGroup(
   );
 }
 
+function footer(
+  navigate: NavigateFunction,
+  activePage: Page,
+  filters: FiltersFull,
+  user: User,
+  isMobile: boolean,
+  setStatsOpen: (open: boolean) => void,
+) {
+  return (
+    <SidebarMenu className="gap-2">
+      {activePage === "bookings" && (
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            tooltip={`Stats for ${filters.year ?? "all years"}`}
+            onClick={() => setStatsOpen(true)}
+          >
+            <ChartSplineIcon />
+            <span>Stats</span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      )}
+
+      <SidebarMenuItem>
+        <SidebarMenuButton
+          tooltip="Create new booking"
+          isActive={activePage === "create"}
+          onClick={() => navigate("/create")}
+        >
+          <PlusIcon />
+          <span>Add Booking</span>
+        </SidebarMenuButton>
+      </SidebarMenuItem>
+
+      <SidebarMenuItem>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            nativeButton
+            className="p-2"
+            render={<SidebarMenuButton size="lg" tooltip="Account" />}
+          >
+            {userAvatar(user)}
+          </DropdownMenuTrigger>
+          <DropdownMenuContent
+            align="end"
+            className="min-w-56"
+            side={isMobile ? "bottom" : "right"}
+          >
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className="font-normal">
+                <div className="flex items-center gap-2 p-1 text-start text-sm">
+                  {userAvatar(user)}
+                </div>
+              </DropdownMenuLabel>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup className="flex flex-col gap-0.5">
+              <DropdownMenuItem
+                className="cursor-pointer w-full justify-baseline"
+                render={
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    onClick={() => navigate("/account")}
+                  />
+                }
+              >
+                <BadgeCheckIcon aria-hidden="true" />
+                Account
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                className="cursor-pointer w-full justify-baseline"
+                render={
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    onClick={() => navigate("/logout")}
+                  />
+                }
+              >
+                <LogOutIcon aria-hidden="true" />
+                Log out
+              </DropdownMenuItem>
+            </DropdownMenuGroup>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </SidebarMenuItem>
+    </SidebarMenu>
+  );
+}
+
 // Navigates to the new path with new search params.
 // Preserves any original params and overwrites only the supplied filters.
 function applyFiler(filters: Partial<Filters>, navigate: NavigateFunction) {
@@ -245,4 +322,26 @@ function applyFiler(filters: Partial<Filters>, navigate: NavigateFunction) {
   if ("format" in filters) setOrDelete("format", filters.format);
 
   navigate({ search: params.toString() }, { replace: true }); // do not add history record
+}
+
+function userAvatar(user: User) {
+  const username = user.first_name + " " + user.last_name;
+  return (
+    <>
+      <Avatar>
+        <AvatarImage alt={username} src={user.profile_picture ?? ""} />
+        <AvatarFallback className="bg-muted-foreground text-background">
+          {initiales(user)}
+        </AvatarFallback>
+      </Avatar>
+      <div className="grid flex-1 text-start text-sm leading-tight">
+        <span className="truncate font-medium">{username}</span>
+        {user.email && <span className="truncate text-xs">{user.email}</span>}
+      </div>
+    </>
+  );
+}
+
+function initiales(user: User) {
+  return user.first_name.charAt(0) + user.last_name.charAt(0);
 }

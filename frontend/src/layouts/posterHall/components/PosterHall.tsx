@@ -43,7 +43,7 @@ export default function PosterHall({ posters }: LoaderData) {
   }, [columnCount, posters]);
 
   return (
-    <div className="fixed flex size-full top-0 left-0 items-center justify-center overflow-hidden bg-background">
+    <div className="absolute flex size-full top-0 left-0 items-center justify-center overflow-hidden bg-background">
       {columns.map((column, i) => (
         <Marquee
           vertical

@@ -1,12 +1,16 @@
 import { useState, type Ref } from "react";
-import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
-import { Calendar } from "./ui/calendar";
-import { Button } from "./ui/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { Button } from "@/components/ui/button";
 import { ChevronDownIcon } from "lucide-react";
 import { format } from "date-fns";
-import { Field, FieldError, FieldLabel } from "./ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import type { ControllerFieldState } from "react-hook-form";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 // props that react hook form requires to communicate with this input
 // taken from:  https://react-hook-form.com/docs/usecontroller/controller
@@ -66,7 +70,7 @@ export default function DatePicker({
           <Calendar
             mode="single"
             selected={value}
-            captionLayout="dropdown"
+            captionLayout="label"
             defaultMonth={value}
             onSelect={(date) => {
               onChange(date);

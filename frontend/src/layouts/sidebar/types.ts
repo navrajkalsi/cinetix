@@ -59,7 +59,7 @@ export const PageFilters: Record<Page, readonly Filter[]> = {
 
 // bookings with applied filters for the specified page.
 // the years and other look up models listed are derived from the said filtered bookings.
-export interface FilteredData {
+export interface OutletData {
   filters: FiltersFull;
   activePage: Page;
   bookings: BookingFull[];
@@ -75,5 +75,5 @@ export interface LoaderData {
   user: User;
   // Full stats with movie,location and format models.
   statsFull: StatsFull;
-  filteredData: FilteredData;
+  filteredData: OutletData;
 }

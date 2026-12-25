@@ -15,6 +15,15 @@ export function showUserToast(name: string) {
   });
 }
 
+export function showLogoutToast() {
+  toast.add({
+    id: "logout",
+    title: "Logged Out",
+    type: "info",
+    priority: "high",
+  });
+}
+
 export function parseDate(date: string) {
   return parseISO(date);
 }

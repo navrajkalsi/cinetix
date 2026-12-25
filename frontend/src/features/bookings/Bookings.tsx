@@ -4,13 +4,13 @@ import { FilterText } from "@/components/FilterText";
 import { Separator } from "@/components/ui/separator";
 import BookingCard from "./components/BookingCard";
 import { today } from "@/constants";
-import type { FilteredData } from "@/layouts/sidebar/types";
+import type { OutletData } from "@/layouts/sidebar/types";
 import EmtpyBookings from "@/components/EmptyBookings";
 
 // The filtering is done in not done in the loader as we need access to parsed filters which the
 // sidebar parent layout provides via an OutletContext
 export default function Bookings() {
-  const { filters, bookings }: FilteredData = useOutletContext();
+  const { filters, bookings }: OutletData = useOutletContext();
   const list = useRef<HTMLDivElement | null>(null);
   const showUpcoming = !filters.year || filters.year === today.getFullYear();
 
@@ -39,7 +39,14 @@ export default function Bookings() {
         <span>
           Bookings
           {filters.year && (
-            <FilterText filter="yearBooking" data={filters.year} />
+            <FilterText
+              filter="yearBooking"
+              data={
+                filters.year === today.getFullYear()
+                  ? `${filters.year} & upcoming`
+                  : filters.year
+              }
+            />
           )}
           {filters.location && (
             <FilterText filter="location" data={filters.location.name} />

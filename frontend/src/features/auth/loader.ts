@@ -1,16 +1,26 @@
-import type { QueryClient } from "@tanstack/react-query";
+import { type QueryClient } from "@tanstack/react-query";
 import { queries } from "./queries";
-import { showUserToast } from "@/utils";
-import { ApiError } from "@/lib/api";
+import { showLogoutToast, showUserToast } from "@/utils";
+import fetchAPI, { ApiError } from "@/lib/api";
 import { redirect } from "react-router";
 
-export const loader = (qc: QueryClient) => async (): Promise<null> => {
+export const signInLoader = (qc: QueryClient) => async (): Promise<null> => {
+  let user;
+
   try {
-    const user = await qc.query(queries.user);
-    showUserToast(user.first_name + " " + user.last_name);
-    throw redirect("/bookings"); // logged in
+    user = await qc.query(queries.user);
   } catch (e) {
     if (e instanceof ApiError && e.status && e.status[0] === 401) return null; // not logged in, let user signin
     throw e;
   }
+
+  showUserToast(user.first_name + " " + user.last_name);
+  throw redirect("/bookings"); // logged in
+};
+
+export const logoutLoader = (qc: QueryClient) => async (): Promise<void> => {
+  await fetchAPI("/auth/logout", { method: "POST" });
+  qc.removeQueries({ queryKey: queries.user.queryKey });
+  showLogoutToast();
+  throw redirect("/signin");
 };

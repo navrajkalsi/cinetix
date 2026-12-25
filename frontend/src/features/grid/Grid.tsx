@@ -1,10 +1,10 @@
 import ListItem from "@/components/ListItem";
 import { useOutletContext } from "react-router";
 import { mapsKey, tmdbBaseUrl, tmdbPosterSizes } from "@/constants";
-import type { FilteredData } from "@/layouts/sidebar/types";
+import type { OutletData } from "@/layouts/sidebar/types";
 
 export default function Grid() {
-  const { activePage, movies, locations, formats }: FilteredData =
+  const { activePage, movies, locations, formats }: OutletData =
     useOutletContext();
 
   return (

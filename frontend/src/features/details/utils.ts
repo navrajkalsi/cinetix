@@ -1,4 +1,4 @@
-import type { FilteredData } from "@/layouts/sidebar/types";
+import type { OutletData } from "@/layouts/sidebar/types";
 import type { PageData } from "./types";
 import type { BookingFull } from "../bookings/types";
 
@@ -8,7 +8,7 @@ function find<T extends { id: number }>(id: number, values: T[]) {
   throw Error("Entity not found in the supplied array."); // logic error
 }
 
-export function getPageData(id: number, filteredData: FilteredData) {
+export function getPageData(id: number, filteredData: OutletData) {
   switch (filteredData.activePage) {
     case "bookings":
       return {
@@ -30,6 +30,8 @@ export function getPageData(id: number, filteredData: FilteredData) {
         page: "formats",
         data: find(id, filteredData.formats),
       } satisfies PageData;
+    case "create":
+      throw new Error("Invalid path for details");
   }
 }
 
@@ -49,5 +51,7 @@ export function narrowBookings(pageData: PageData, bookings: BookingFull[]) {
       return bookings.filter(
         (booking) => booking.format_id === pageData.data.id,
       );
+    case "create":
+      throw new Error("Invalid path for details");
   }
 }

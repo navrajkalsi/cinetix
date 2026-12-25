@@ -8,7 +8,6 @@ export const route: (children: RouteObject[]) => RouteObject = (children) => {
   return {
     Component: SidebarLayout,
     loader: loader(queryClient),
-    shouldRevalidate: () => true,
     HydrateFallback: LoadScreen,
     children,
   };

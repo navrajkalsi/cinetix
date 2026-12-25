@@ -1,48 +1,72 @@
-// possible states of new booking page
-type State =
-  | { status: "filling" } // user is filling the form
-  | { status: "confirming"; data: BookingComplete } // asking user for confirmation, after pressing submit
-  | { status: "submitting"; data: BookingCreate } // user confirmed, making post request
-  | { status: "success"; data: Booking } // api success
-  | { status: "error"; data: string }; // error during post request
+import { useState } from "react";
+import type { FormState, LoaderData } from "./types";
+import type { BookingCreate, BookingFull } from "../bookings/types";
+import { useMutation } from "@tanstack/react-query";
+import { useLoaderData, useNavigate } from "react-router";
+import { showErrorToast } from "@/utils";
+import { mutations } from "../bookings/mutations";
+import BookingForm from "./components/BookingForm";
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import BookingCard from "../bookings/components/BookingCard";
+import { Button } from "@/components/ui/button";
+import { CheckIcon, PenIcon } from "lucide-react";
+import BookingShimmer from "./components/BookingShimmer";
 
 export default function Create() {
-  const [activeState, setState] = useState<State>({ status: "filling" });
+  const [formState, setFormState] = useState<FormState>({ status: "filling" });
+  const loaderData: LoaderData = useLoaderData();
   const navigate = useNavigate();
 
-  function handleConfirm(complete: BookingComplete) {
-    if (activeState.status === "confirming") return; // recalled
-    setState({ status: "confirming", data: complete });
+  console.log(formState);
+
+  const mutation = useMutation({
+    ...mutations.create,
+    onSuccess: async (booking, _, __, context) => {
+      navigate(`/bookings/${booking.id}`);
+      context.client.removeQueries({ queryKey: ["bookings"] });
+    },
+    onError: (e) => {
+      setFormState({ status: "filling" });
+      showErrorToast("Failed to register the booking. Please try again.");
+    },
+  });
+
+  function handleConfirm(model: BookingFull) {
+    if (formState.status === "confirming") return; // recalled
+    setFormState({ status: "confirming", data: model });
   }
 
-  async function handleSubmit(create: BookingCreate) {
-    if (activeState.status === "submitting") return; // recalled
-    setState({ status: "submitting", data: create });
+  async function handleSubmit(model: BookingFull) {
+    if (formState.status === "submitting") return; // recalled
+    const create = {
+      ...model,
+      date: model.date.toString(),
+      time: model.time?.toString() ?? null,
+    } satisfies BookingCreate;
 
-    // work on this
-    try {
-      const booking = (await postBooking(create)) as Booking;
-      navigate(`/bookings/${booking.id}`, { state: booking });
-    } catch {
-      setState({ status: "filling" });
-      return showErrorToast(
-        "Failed to register the booking. Please try again.",
-      );
-    }
+    setFormState({ status: "submitting", data: create });
+    mutation.mutate(create);
   }
 
   return (
     <>
       <BookingForm
         onConfirm={handleConfirm}
-        disable={activeState.status !== "filling"}
+        disable={formState.status !== "filling"}
+        {...loaderData}
       />
 
-      {activeState.status === "confirming" && (
+      {formState.status === "confirming" && (
         <Dialog
           defaultOpen
           onOpenChange={(open) => {
-            if (!open) setState({ status: "filling" }); // prevent submitting loop
+            if (!open) setFormState({ status: "filling" }); // prevent submitting loop
           }}
         >
           <DialogContent
@@ -55,7 +79,7 @@ export default function Create() {
               </DialogTitle>
 
               <BookingCard
-                booking={activeState.data}
+                booking={formState.data}
                 contentVisible={true}
                 hoverScale={false}
               />
@@ -65,7 +89,7 @@ export default function Create() {
               <Button
                 size="lg"
                 aria-label="Confirm submission."
-                onClick={() => handleSubmit(activeState.data)}
+                onClick={() => handleSubmit(formState.data)}
               >
                 Yes
                 <CheckIcon data-icon="inline-end" aria-label="Submit." />
@@ -73,7 +97,7 @@ export default function Create() {
               <Button
                 size="lg"
                 aria-label="Cancel submission."
-                onClick={() => setState({ status: "filling" })}
+                onClick={() => setFormState({ status: "filling" })}
               >
                 No
                 <PenIcon data-icon="inline-end" />
@@ -83,7 +107,7 @@ export default function Create() {
         </Dialog>
       )}
 
-      {activeState.status === "submitting" && <BookingShimmer />}
+      {formState.status === "submitting" && <BookingShimmer />}
     </>
   );
 }

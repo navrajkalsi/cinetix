@@ -63,11 +63,12 @@ export default async function fetchAPI<T>(
     throw new ApiError();
   }
 
-  if (res.status === 401 && router().state.location.pathname !== "/signin")
+  if (res.status === 401 && window.location.pathname !== "/signin")
     unauthorized();
 
   if (!res.ok) {
     const body: ApiErrorBody | null = await res.json().catch(() => null);
+
     throw new ApiError(
       [res.status, res.statusText],
       body?.message ?? undefined,

@@ -1,8 +1,8 @@
 import { type Ref } from "react";
-import { Field, FieldLabel } from "./ui/field";
-import { Input } from "./ui/input";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import type { ControllerFieldState } from "react-hook-form";
-import { cn } from "cn";
+import { cn } from "@/lib/utils";
 
 // props that react hook form requires to communicate with this input
 // taken from:  https://react-hook-form.com/docs/usecontroller/controller

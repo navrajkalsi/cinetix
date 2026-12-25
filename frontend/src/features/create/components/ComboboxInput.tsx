@@ -1,93 +1,94 @@
-import useLookupArrays from "@/hooks/useLookupArrays";
+// oxlint-disable oxc/only-used-in-recursion
+import { Fragment, useEffect, useMemo, useState, type Ref } from "react";
+import {
+  ComboboxConfig,
+  type ComboboxGroup,
+  type ComboboxState,
+  type ComboboxType,
+  type Entity,
+} from "../types";
+import type { ControllerFieldState } from "react-hook-form";
+import { capitalize, showErrorToast } from "@/utils";
+import { queryClient } from "@/queryClient";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import {
   Combobox,
   ComboboxCollection,
   ComboboxContent,
   ComboboxEmpty,
-  ComboboxGroup,
-  ComboboxInput,
+  ComboboxInput as ComboboxInputUI,
+  ComboboxGroup as ComboboxGroupUI,
   ComboboxItem,
   ComboboxLabel,
   ComboboxList,
   ComboboxSeparator,
-} from "./ui/combobox";
-import { Fragment, useEffect, useMemo, useState, type Ref } from "react";
-import { Spinner } from "./ui/spinner";
-import { Button } from "./ui/button";
-import type { LocationCreate } from "@/models/locations";
-import { fetchExternalLocations } from "@/api/locations";
-import { Item, ItemContent, ItemDescription, ItemTitle } from "./ui/item";
-import { Field, FieldError, FieldLabel } from "./ui/field";
-import type { ControllerFieldState } from "react-hook-form";
-import { showErrorToast } from "@/utils";
+} from "@/components/ui/combobox";
+import { Spinner } from "@/components/ui/spinner";
+import {
+  Item,
+  ItemContent,
+  ItemDescription,
+  ItemTitle,
+} from "@/components/ui/item";
+import { Button } from "@/components/ui/button";
 
-// props that react hook form requires to communicate with this input
-// taken from:  https://react-hook-form.com/docs/usecontroller/controller
-interface Props {
-  onChange: (value?: LocationCreate) => void;
+interface Props<T extends ComboboxType> {
+  entity: T;
+  onChange: (value?: Entity<T>) => void;
   onBlur: () => void;
-  // current selected, if any
-  value?: LocationCreate;
+  value?: Entity<T>;
+  // list of movies or locations in the db
+  list: Entity<T>[];
   disabled?: boolean;
   name: string;
   ref: Ref<HTMLInputElement>;
   fieldState: ControllerFieldState;
 }
 
-// data needs to be grouped to work with combobox group
-interface DataGroup {
-  value: "Cinetix" | "Google Maps";
-  items: LocationCreate[];
-}
-
-export default function ExternalLocationCombobox({
+export default function ComboboxInput<T extends ComboboxType>({
+  entity,
   onChange,
   onBlur,
+  list: database,
   value,
   disabled,
   name,
   ref,
   fieldState,
-}: Props) {
+}: Props<T>) {
   // trimmed query in inputhandler
   const [query, setQuery] = useState("");
-  // database records from context, already memoized
-  const [, database] = useLookupArrays();
   // did the user request external records
   const [extRequested, setExtRequested] = useState(false);
   // external records, null when ext not requested or when results not received yet
-  const [external, setExternal] = useState<LocationCreate[] | null>(null);
+  const [external, setExternal] = useState<Entity<T>[] | null>(null);
   // error during external records fetching
   // this is NOT a validation error
   // validation errors are handled by the parent form
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
 
   const queryLower = query.toLowerCase();
   // did the user change the value after making a selection
   // only valid when value is defined
-  const valueDirty =
-    query !== "" && value !== undefined && query !== value.name;
+  const valueDirty = query !== "" && value && query !== value.name;
   const loading =
-    extRequested &&
-    external === null &&
-    error === null &&
-    (!value || valueDirty);
+    extRequested && external === null && !error && (!value || valueDirty);
 
   // memoized filtered items, at most 5 items
   const databaseFiltered = useMemo(
     () =>
       database
-        .filter((l) => l.name.toLowerCase().includes(queryLower))
-        .slice(0, 5) as LocationCreate[],
+        .filter((e) => e.name.toLowerCase().includes(queryLower))
+        .slice(0, 5) as Entity<T>[],
     [database, queryLower],
   );
   // external is already filtered with search term but may contain duplicates
   const externalFiltered = useMemo(() => {
     if (external === null) return null;
 
-    // unique location ids already present, to prevent duplication
-    const databaseIds = new Set(databaseFiltered.map((l) => l.external_id));
-    return external.filter((l) => !databaseIds.has(l.external_id)).slice(0, 5);
+    // unique ids already present, to prevent duplication
+    const databaseIds = new Set(databaseFiltered.map((e) => e.external_id));
+    return external.filter((e) => !databaseIds.has(e.external_id)).slice(0, 5);
   }, [external, databaseFiltered]);
 
   function handleInputChange(input: string) {
@@ -96,65 +97,61 @@ export default function ExternalLocationCombobox({
 
     setQuery(value);
     setExternal(null);
+    setError(false);
 
-    if (error !== null) setError(null);
-
-    // user cleared the input
-    // also reset google on error
-    if (extRequested && (value.length === 0 || error !== null))
-      setExtRequested(false);
+    // reset extReq on user clearing the input and on error
+    if (extRequested && (!value.length || error)) setExtRequested(false);
   }
+
+  const config = ComboboxConfig[entity];
+  const queryOptions = config.query(query);
 
   // use an effect so the request does not pause our rendering
   useEffect(() => {
-    if (!extRequested || error !== null || (value && !valueDirty)) return; // only fetch on no error and when no value is selected or if the selected value has been changed.
+    if (!extRequested || error || (value && !valueDirty)) return; // only fetch on no error and when no value is selected or if the selected value has been changed.
 
     // fetch new res
-    const controller = new AbortController();
     const timer = setTimeout(async () => {
-      const [error, response] = await fetchExternalLocations(
-        query,
-        controller.signal,
-      );
-
-      if (controller.signal.aborted) return; // only update if not aborted
-      if (error === null) return setExternal(response);
-
-      showErrorToast(error.reason);
-      setError(error.reason);
+      try {
+        setExternal(await queryClient.query(queryOptions));
+      } catch {
+        showErrorToast("Failed to get matching results.\nPlease try again.");
+        setError(true);
+      }
     }, 300);
 
     return () => {
-      controller.abort("fetched search term invalidated");
+      queryClient.cancelQueries({ queryKey: queryOptions.queryKey });
       clearTimeout(timer);
     };
-  }, [extRequested, query, error, value, valueDirty]);
+  }, [extRequested, error, value, valueDirty, queryOptions]);
 
   // filtered data
-  const data: DataGroup[] = [
+  const data: ComboboxState<T>["data"] = [
     {
-      value: "Cinetix",
-      items: databaseFiltered,
+      name: config.databaseGroup,
+      list: databaseFiltered,
     },
   ];
 
   // push external records if they have been fetched
   if (externalFiltered !== null) {
-    data.push({ value: "Google Maps", items: externalFiltered });
+    data.push({ name: config.externalGroup, list: externalFiltered });
   }
 
   // just show db results
   // and ask to load tmdb results
   return (
     <Field data-invalid={fieldState.invalid} className="col-span-full">
-      <FieldLabel htmlFor="location-combobox">
-        Location<span className="text-destructive">*</span>
+      <FieldLabel htmlFor={`${entity}-combobox`}>
+        {capitalize(entity)}
+        <span className="text-destructive">*</span>
       </FieldLabel>
 
       <Combobox
-        id="location-combobox"
-        itemToStringLabel={(l: LocationCreate) => l.name}
-        itemToStringValue={(l: LocationCreate) => l.external_id.toString()}
+        id={`${entity}-combobox`}
+        itemToStringLabel={(e: Entity<T>) => e.name}
+        itemToStringValue={(e: Entity<T>) => e.external_id.toString()}
         isItemEqualToValue={(i, v) => i.external_id === v.external_id}
         onValueChange={(v) => {
           setExtRequested(false);
@@ -171,9 +168,9 @@ export default function ExternalLocationCombobox({
         value={value ?? null}
         name={name} // from rhf
       >
-        <ComboboxInput
-          placeholder="Scotiabank Theatre Toronto"
-          aria-invalid={fieldState.invalid || (extRequested && error !== null)}
+        <ComboboxInputUI
+          placeholder={config.placeholder}
+          aria-invalid={fieldState.invalid || (extRequested && error)}
           ref={ref}
           onBlur={onBlur} // from rhf
           disabled={disabled} // from rhf
@@ -195,43 +192,31 @@ export default function ExternalLocationCombobox({
               <ComboboxList>
                 {externalFiltered === null ? (
                   <ComboboxCollection>
-                    {(location: LocationCreate) => (
-                      <ComboboxItem key={location.external_id} value={location}>
+                    {(e: Entity<T>) => (
+                      <ComboboxItem key={e.external_id} value={e}>
                         <Item size="sm" className="p-0">
-                          <ItemContent>
-                            <ItemTitle>{location.name}</ItemTitle>
-                            <ItemDescription className="text-xs">
-                              {location.address}
-                            </ItemDescription>
-                          </ItemContent>
+                          {isMovieEntity(e) && movieItem(e)}
+                          {isLocationEntity(e) && locationItem(e)}
                         </Item>
                       </ComboboxItem>
                     )}
                   </ComboboxCollection>
                 ) : (
-                  (group: DataGroup, index) => (
+                  (group: ComboboxGroup<T>, index) => (
                     <Fragment key={index}>
-                      <ComboboxGroup key={index} items={group.items}>
-                        <ComboboxLabel>{group.value}</ComboboxLabel>
+                      <ComboboxGroupUI key={index} items={group.list}>
+                        <ComboboxLabel>{group.name}</ComboboxLabel>
                         <ComboboxCollection>
-                          {(location: LocationCreate) => (
-                            <ComboboxItem
-                              key={location.external_id}
-                              value={location}
-                            >
+                          {(e: Entity<T>) => (
+                            <ComboboxItem key={e.external_id} value={e}>
                               <Item size="sm" className="p-0">
-                                <ItemContent>
-                                  <ItemTitle>{location.name}</ItemTitle>
-                                  <ItemDescription className="text-xs">
-                                    {location.address}
-                                  </ItemDescription>
-                                </ItemContent>
+                                {isMovieEntity(e) && movieItem(e)}
+                                {isLocationEntity(e) && locationItem(e)}
                               </Item>
                             </ComboboxItem>
                           )}
                         </ComboboxCollection>
-                      </ComboboxGroup>
-
+                      </ComboboxGroupUI>
                       {databaseFiltered.length > 0 && index === 0 && (
                         <ComboboxSeparator />
                       )}
@@ -251,23 +236,23 @@ export default function ExternalLocationCombobox({
                       setExtRequested(true);
                     }}
                   >
-                    Load more results from Google Maps.
+                    Load more results from {config.externalGroup}.
                   </Button>
                 </div>
               )}
 
-              {extRequested && error !== null && (
+              {extRequested && error && (
                 // this error is just for fetching, not validation
                 <div className="w-full flex-col">
                   <ComboboxSeparator />
                   <div className="w-full text-center py-1 text-xs text-destructive">
-                    Failed to fetch Google Maps results.
+                    Failed to fetch {config.externalGroup} results.
                   </div>
                   <Button
                     className="w-full whitespace-normal h-fit p-1"
                     onMouseDown={(e) => {
                       e.preventDefault(); // stop blur so that keyboard shortcuts with focus on input
-                      setError(null);
+                      setError(false);
                     }}
                   >
                     Try again.
@@ -281,5 +266,40 @@ export default function ExternalLocationCombobox({
 
       {fieldState.error && <FieldError errors={[fieldState.error]} />}
     </Field>
+  );
+}
+
+function isMovieEntity(
+  entity: Entity<ComboboxType>,
+): entity is Entity<"movie"> {
+  return "release_date" in entity;
+}
+
+function isLocationEntity(
+  entity: Entity<ComboboxType>,
+): entity is Entity<"location"> {
+  return "address" in entity;
+}
+
+function movieItem(movie: Entity<"movie">) {
+  return (
+    <ItemContent className="flex flex-row items-center justify-between">
+      <ItemTitle>{movie.name}</ItemTitle>
+      {movie.release_date && (
+        // show release year if available
+        <ItemDescription className="text-xs flex-none text-center">
+          {movie.release_date.split("-", 1)[0]}
+        </ItemDescription>
+      )}
+    </ItemContent>
+  );
+}
+
+function locationItem(location: Entity<"location">) {
+  return (
+    <ItemContent>
+      <ItemTitle>{location.name}</ItemTitle>
+      <ItemDescription className="text-xs">{location.address}</ItemDescription>
+    </ItemContent>
   );
 }

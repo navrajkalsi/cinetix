@@ -3,9 +3,9 @@ import {
   FilterKeys,
   PageFilters,
   type Filter,
-  type FilteredData,
   type Filters,
   type FiltersFull,
+  type OutletData,
   type Page,
 } from "./types";
 import type { Movie } from "@/features/movies/types";
@@ -98,5 +98,5 @@ export function applyFilters(
     movies: Array.from(movies.values()),
     locations: Array.from(locations.values()),
     formats: Array.from(formats.values()),
-  } satisfies FilteredData;
+  } satisfies OutletData;
 }

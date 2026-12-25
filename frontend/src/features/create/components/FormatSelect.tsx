@@ -1,5 +1,3 @@
-import useLookupArrays from "@/hooks/useLookupArrays";
-import type { Format } from "@/models/formats";
 import { useState, type Ref } from "react";
 import {
   Select,
@@ -8,10 +6,11 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "./ui/select";
-import { Field, FieldError, FieldLabel } from "./ui/field";
+} from "@/components/ui/select";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import type { ControllerFieldState } from "react-hook-form";
-import { cn } from "cn";
+import type { Format } from "@/features/formats/types";
+import { cn } from "@/lib/utils";
 
 // props that react hook form requires to communicate with this input
 // taken from:  https://react-hook-form.com/docs/usecontroller/controller
@@ -22,6 +21,7 @@ interface Props {
   onBlur: () => void;
   // current selected, if any
   value?: Format;
+  list: Format[];
   disabled?: boolean;
   name: string;
   ref: Ref<HTMLInputElement>;
@@ -32,12 +32,12 @@ export default function FormatSelect({
   onChange,
   onBlur,
   value,
+  list: formats,
   disabled,
   name,
   ref,
   fieldState,
 }: Props) {
-  const formats = useLookupArrays(true)[2];
   const [open, setOpen] = useState(false);
 
   return (

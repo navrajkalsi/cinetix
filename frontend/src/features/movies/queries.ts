@@ -19,4 +19,12 @@ export const queries = {
       },
       retry: false,
     }),
+  search: (query: string) =>
+    queryOptions({
+      queryKey: ["movies", "search", query] as const,
+      queryFn: async ({ signal }) => {
+        if (!query) return [];
+        return api.search(query, signal);
+      },
+    }),
 };

@@ -3,7 +3,7 @@
 
 import { useLoaderData, useOutletContext } from "react-router";
 import type { LoaderData, PageData } from "./types";
-import type { FilteredData } from "@/layouts/sidebar/types";
+import type { OutletData } from "@/layouts/sidebar/types";
 import { getPageData, narrowBookings } from "./utils";
 import MovieDetails from "./components/MovieDetails";
 import LocationDetails from "./components/LocationDetails";
@@ -14,12 +14,12 @@ import { mapsKey, tmdbBaseUrl, tmdbPosterSizes } from "@/constants";
 
 export default function Details() {
   const { id }: LoaderData = useLoaderData();
-  const filteredData: FilteredData = useOutletContext();
+  const filteredData: OutletData = useOutletContext();
   const pageData = getPageData(id, filteredData);
   const narrowedData = {
     ...filteredData,
     bookings: narrowBookings(pageData, filteredData.bookings),
-  } satisfies FilteredData;
+  } satisfies OutletData;
 
   return (
     <div className="size-full flex p-12 gap-12">
@@ -29,7 +29,7 @@ export default function Details() {
   );
 }
 
-function getDetails(pageData: PageData, filteredData: FilteredData) {
+function getDetails(pageData: PageData, filteredData: OutletData) {
   const page = pageData.page;
   const bookings = filteredData.bookings;
 

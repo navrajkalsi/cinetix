@@ -1,12 +1,12 @@
 import { type Ref } from "react";
-import { Field, FieldError, FieldLabel } from "./ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import type { ControllerFieldState } from "react-hook-form";
 import {
   InputGroup,
   InputGroupAddon,
   InputGroupInput,
   InputGroupText,
-} from "./ui/input-group";
+} from "@/components/ui/input-group";
 
 // props that react hook form requires to communicate with this input
 // taken from:  https://react-hook-form.com/docs/usecontroller/controller

@@ -1,18 +1,62 @@
-// allows upto 3 upper or lowercase letters, followed by optional '-', and upto 3 digits per seat
-const seatPattern = /^[A-Za-z]{1,3}-?[0-9]{1,3}$/;
-const maxSeats = 20; // allow max 20 seats
+import { useEffect, useState } from "react";
+import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { formSchema, maxSeats, type FormSchema } from "../types";
+import type { BookingFull } from "@/features/bookings/types";
+import { useMutation } from "@tanstack/react-query";
+import { parseTime, showErrorToast } from "@/utils";
+import { type Location, type LocationCreate } from "@/features/locations/types";
+import { type Movie, type MovieCreate } from "@/features/movies/types";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { mutations as movieMutations } from "@/features/movies/mutations";
+import { mutations as locationMutations } from "@/features/locations/mutations";
+import ComboboxInput from "./ComboboxInput";
+import type { Format } from "@/features/formats/types";
+import FormatSelect from "./FormatSelect";
+import DatePicker from "./DatePicker";
+import TimeInput from "./TimeInput";
+import PriceInput from "./PriceInput";
+import BookingIdInput from "./BookingIdInput";
+import {
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field";
+import SeatInput from "./SeatInput";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 
 interface Props {
-  onConfirm: (complete: BookingComplete) => void;
+  onConfirm: (model: BookingFull) => void;
   disable: boolean;
+  movies: Movie[];
+  locations: Location[];
+  formats: Format[];
 }
 
-export default function BookingForm({ onConfirm, disable }: Props) {
+export default function BookingForm({
+  onConfirm,
+  disable,
+  movies,
+  locations,
+  formats,
+}: Props) {
   const [focusLast, setFocusLast] = useState(false); // state to determine when to focus on last seat input
-  const [movies, locations] = useLookupArrays();
+  const [movie, setMovie] = useState<Movie | null>(null);
+  const [location, setLocation] = useState<Location | null>(null);
+  const [formData, setFormData] = useState<FormSchema | null>(null);
 
-  const form = useForm<Infered>({
-    resolver: zodResolver(schema),
+  const form = useForm<FormSchema>({
+    resolver: zodResolver(formSchema),
     disabled: disable,
   });
 
@@ -21,56 +65,41 @@ export default function BookingForm({ onConfirm, disable }: Props) {
     name: "seats",
   });
 
+  const movieMutation = useMutation({
+    ...movieMutations.create,
+    onSuccess: async (movie, _, __, context) => {
+      setMovie(movie);
+      context.client.removeQueries({ queryKey: ["movies"] });
+    },
+    onError: (e) =>
+      showErrorToast("Failed to register the movie. Please try again."),
+  });
+  const locationMutation = useMutation({
+    ...locationMutations.create,
+    onSuccess: async (location, _, __, context) => {
+      setLocation(location);
+      context.client.removeQueries({ queryKey: ["locations"] });
+    },
+    onError: (e) =>
+      showErrorToast("Failed to register the location. Please try again."),
+  });
+
   // issubmitting is checked as that covers posting movie and location
   const disabled = form.formState.isSubmitting || disable;
 
-  async function onSubmit(data: Infered) {
-    // check lookup arrays for movie and location first
-    let movie = movies.find(
-      (movie) => movie.external_id === data.movie.external_id,
+  async function onSubmit(data: FormSchema) {
+    const movieFound = movies.find(
+      (m) => m.external_id === data.movie.external_id,
     );
-    if (!movie) {
-      try {
-        movie = (await postMovie(data.movie)) as Movie;
-      } catch {
-        return showErrorToast(
-          "Failed to register the movie. Please try again.",
-        );
-      }
-    }
-
-    let location = locations.find(
-      (location) => location.external_id === data.location.external_id,
+    const locationFound = locations.find(
+      (l) => l.external_id === data.location.external_id,
     );
-    if (!location) {
-      try {
-        location = (await postLocation(data.location)) as Location;
-      } catch {
-        return showErrorToast(
-          "Failed to register the location. Please try again.",
-        );
-      }
-    }
 
-    const dateString = data.date.toISOString().split("T", 1)[0];
-
-    const booking: BookingComplete = {
-      id: 0, // temp
-      external_id: data.id ?? null,
-      date: dateString,
-      time: data.time ? data.time + ":00" : null,
-      seats: data.seats ?? [],
-      price: data.price ?? null,
-      movie_id: movie.id,
-      location_id: location.id,
-      format_id: data.format.id,
-      movie,
-      location,
-      format: data.format,
-      source: "manual",
-    };
-
-    return onConfirm(booking);
+    if (movieFound) setMovie(movieFound);
+    else movieMutation.mutate(data.movie);
+    if (locationFound) setLocation(locationFound);
+    else locationMutation.mutate(data.location);
+    setFormData(data);
   }
 
   // appends empty seat only if all the seats present pass validation
@@ -82,6 +111,30 @@ export default function BookingForm({ onConfirm, disable }: Props) {
     setFocusLast(true);
   }
 
+  // effect for calling parent function to finish adding booking
+  useEffect(() => {
+    if (!movie || !location || !formData) return; // movie or location setting failed
+
+    setFormData(null);
+
+    onConfirm({
+      id: 0, // temp
+      external_id: formData.id ?? null,
+      date: formData.date,
+      time: formData.time ? parseTime(formData.time + ":00") : null,
+      seats: formData.seats ?? [],
+      price: formData.price ?? null,
+      movie_id: movie.id,
+      location_id: location.id,
+      format_id: formData.format.id,
+      movie,
+      location,
+      format: formData.format,
+      source: "manual",
+    } satisfies BookingFull);
+  }, [movie, location, formData, onConfirm]);
+
+  // effect for focusing on last seat
   useEffect(() => {
     if (!focusLast) return;
 
@@ -108,7 +161,12 @@ export default function BookingForm({ onConfirm, disable }: Props) {
             name="movie"
             control={form.control}
             render={({ field, fieldState }) => (
-              <MovieCombobox {...field} fieldState={fieldState} />
+              <ComboboxInput
+                entity="movie"
+                {...field}
+                list={movies as MovieCreate[]}
+                fieldState={fieldState}
+              />
             )}
           />
 
@@ -116,7 +174,12 @@ export default function BookingForm({ onConfirm, disable }: Props) {
             name="location"
             control={form.control}
             render={({ field, fieldState }) => (
-              <LocationCombobox {...field} fieldState={fieldState} />
+              <ComboboxInput
+                entity="location"
+                {...field}
+                list={locations as LocationCreate[]}
+                fieldState={fieldState}
+              />
             )}
           />
 
@@ -124,7 +187,7 @@ export default function BookingForm({ onConfirm, disable }: Props) {
             name="format"
             control={form.control}
             render={({ field, fieldState }) => (
-              <FormatSelect {...field} fieldState={fieldState} />
+              <FormatSelect {...field} list={formats} fieldState={fieldState} />
             )}
           />
 

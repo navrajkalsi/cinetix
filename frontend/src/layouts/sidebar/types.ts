@@ -10,15 +10,18 @@ import {
   FilmIcon,
   MapPinIcon,
   PlusIcon,
+  UserIcon,
   type LucideIcon,
 } from "lucide-react";
 
+// all child pages for a sidebar layout
 export const PageKeys = [
   "bookings",
   "movies",
   "locations",
   "formats",
   "create",
+  "account",
 ] as const;
 export type Page = (typeof PageKeys)[number];
 
@@ -33,6 +36,7 @@ export const Pages: Record<Page, PageExtended> = {
   locations: { path: "/locations", icon: MapPinIcon },
   formats: { path: "/formats", icon: FilmIcon },
   create: { path: "/create", icon: PlusIcon },
+  account: { path: "/account", icon: UserIcon },
 };
 
 export const FilterKeys = ["year", "movie", "location", "format"] as const;
@@ -55,6 +59,7 @@ export const PageFilters: Record<Page, readonly Filter[]> = {
   locations: ["year", "movie", "format"],
   formats: ["year", "movie", "location"],
   create: [],
+  account: [],
 };
 
 // bookings with applied filters for the specified page.

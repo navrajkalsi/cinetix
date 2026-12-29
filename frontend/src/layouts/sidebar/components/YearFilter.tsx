@@ -8,7 +8,6 @@ import {
 } from "@/components/ui/select";
 import { useState } from "react";
 import { cn } from "cn";
-import { today } from "@/constants";
 
 interface Props {
   value?: number;
@@ -42,7 +41,7 @@ export default function YearFilter({ value, years, onValueChange }: Props) {
           </SelectItem>
           {years.map((year) => (
             <SelectItem key={year} value={year}>
-              {year === today.getFullYear() ? year + " & upcoming" : year}
+              {year}
             </SelectItem>
           ))}
         </SelectGroup>

@@ -1,18 +1,33 @@
-import { createBrowserRouter, redirect, type RouteObject } from "react-router";
-import LoadScreen from "./components/LoadScreen";
+import {
+  createBrowserRouter,
+  redirect,
+  type RouteObject,
+  type ShouldRevalidateFunctionArgs,
+} from "react-router";
+import LoadScreen from "./components/LoadScreen.tsx";
 import { route as AuthRoutes } from "./features/auth/route.ts";
 import { route as PosterHallLayoutRoute } from "./layouts/posterHall/route.ts";
 import { route as SidebarLayoutRoute } from "./layouts/sidebar/route.ts";
 import { route as BookingsRoute } from "./features/bookings/route.ts";
 import { route as CreateRoute } from "./features/create/route.ts";
+import { route as AccountRoute } from "./features/account/route.ts";
 import { route as GridRoutes } from "./features/grid/route.ts";
 import { route as DetailRoutes } from "./features/details/route.ts";
+import NavigateApp from "./NavigateApp.tsx";
 
 // source: https://tanstack.com/query/v4/docs/framework/react/examples/react-router?path=examples%2Freact%2Freact-router%2Fsrc%2Froutes%2Froot.jsx&panel=code
 export const routes: RouteObject[] = [
   {
     path: "/",
+    // middleware: [timing],
     HydrateFallback: LoadScreen,
+    Component: NavigateApp,
+    shouldRevalidate: ({
+      defaultShouldRevalidate,
+      currentUrl,
+      nextUrl,
+    }: ShouldRevalidateFunctionArgs) =>
+      defaultShouldRevalidate || currentUrl !== nextUrl,
     children: [
       {
         index: true,
@@ -22,7 +37,7 @@ export const routes: RouteObject[] = [
       },
       PosterHallLayoutRoute(AuthRoutes),
       SidebarLayoutRoute([
-        PosterHallLayoutRoute([CreateRoute]),
+        PosterHallLayoutRoute([CreateRoute, AccountRoute]),
         BookingsRoute,
         ...GridRoutes,
         ...DetailRoutes,
@@ -31,6 +46,8 @@ export const routes: RouteObject[] = [
   },
 ];
 
+let instance: ReturnType<typeof createBrowserRouter> | undefined;
+
 export default function router() {
-  return createBrowserRouter(routes);
+  return (instance ??= createBrowserRouter(routes));
 }

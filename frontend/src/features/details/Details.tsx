@@ -8,9 +8,10 @@ import { getPageData, narrowBookings } from "./utils";
 import MovieDetails from "./components/MovieDetails";
 import LocationDetails from "./components/LocationDetails";
 import FormatDetails from "./components/FormatDetails";
-import Booking from "./components/Booking";
+import BookingCard from "./components/BookingCard";
 import EmtpyBookings from "@/components/EmptyBookings";
 import { mapsKey, tmdbBaseUrl, tmdbPosterSizes } from "@/constants";
+import BookingDetails from "./components/BookingDetails";
 
 export default function Details() {
   const { id }: LoaderData = useLoaderData();
@@ -35,32 +36,38 @@ function getDetails(pageData: PageData, filteredData: OutletData) {
 
   return (
     <div className="size-full bg-transparent flex flex-col gap-8 font-heading">
-      <div className="bg-foreground/5 backdrop-blur-sm rounded-10xl p-8 w-fit flex flex-col gap-4">
-        {page === "movies" && (
-          <MovieDetails movie={pageData.data} {...filteredData} />
-        )}
-        {page === "locations" && (
-          <LocationDetails location={pageData.data} {...filteredData} />
-        )}
-        {page === "formats" && (
-          <FormatDetails format={pageData.data} {...filteredData} />
-        )}
-      </div>
+      {page === "bookings" ? (
+        <BookingDetails booking={pageData.data} />
+      ) : (
+        <>
+          <div className="bg-foreground/5 backdrop-blur-sm rounded-10xl p-8 w-full flex flex-col gap-4">
+            {page === "movies" && (
+              <MovieDetails movie={pageData.data} {...filteredData} />
+            )}
+            {page === "locations" && (
+              <LocationDetails location={pageData.data} {...filteredData} />
+            )}
+            {page === "formats" && (
+              <FormatDetails format={pageData.data} {...filteredData} />
+            )}
+          </div>
 
-      <div className="bg-foreground/5 backdrop-blur-sm rounded-10xl py-8 px-4 size-full overflow-hidden">
-        {
-          // make sure the scrollbar starts in the inner container
-        }
-        <div className="bg-transparent size-full overflow-y-auto px-4 gap-8 flex flex-col">
-          {bookings.length > 0 ? (
-            bookings.map((booking, i) => (
-              <Booking booking={booking} key={i} {...filteredData} />
-            ))
-          ) : (
-            <EmtpyBookings {...filteredData} />
-          )}
-        </div>
-      </div>
+          <div className="bg-foreground/5 backdrop-blur-sm rounded-10xl py-8 px-4 size-full overflow-hidden">
+            {
+              // make sure the scrollbar starts in the inner container
+            }
+            <div className="bg-transparent size-full overflow-y-auto px-4 gap-8 flex flex-col">
+              {bookings.length > 0 ? (
+                bookings.map((booking, i) => (
+                  <BookingCard booking={booking} key={i} {...filteredData} />
+                ))
+              ) : (
+                <EmtpyBookings {...filteredData} />
+              )}
+            </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -72,6 +79,18 @@ function getPreview(pageData: PageData) {
 
   return (
     <div className="aspect-2/3 max-w-2/5 h-full w-auto flex items-center">
+      {pageData.page === "bookings" && (
+        <div className="shadow-booking-card aspect-2/3 w-full h-auto rounded-10xl overflow-auto">
+          <img
+            loading="lazy"
+            className="size-full pointer-events-none"
+            src={
+              tmdbBaseUrl + tmdbPosterSizes[5] + pageData.data.movie.poster_path
+            }
+          />
+        </div>
+      )}
+
       {pageData.page === "movies" && (
         <div className="shadow-booking-card aspect-2/3 w-full h-auto rounded-10xl overflow-auto">
           <img

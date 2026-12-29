@@ -55,24 +55,26 @@ export const formSchema = z.object({
 
   seats: z
     .array(
-      z
-        .string("Please enter a valid seat.")
-        .trim()
-        .toUpperCase()
-        .regex(seatPattern, "Seat must be in format: A1 or A-1")
-        .transform((s) => s.replace("-", "")),
+      z.object({
+        value: z
+          .string("Please enter a valid seat.")
+          .trim()
+          .toUpperCase()
+          .regex(seatPattern, "Seat must be in format: A1 or A-1")
+          .transform((s) => s.replace("-", "")),
+      }),
     )
     .max(maxSeats, `Only ${maxSeats} seats are allowed per booking.`)
     .superRefine((seats, ctx) => {
       const seen = new Set<string>();
       seats.forEach((s, i) => {
-        if (seen.has(s))
+        if (seen.has(s.value))
           ctx.addIssue({
             code: "custom",
             message: "Duplicate seat",
             path: [i], // makes the error reach controller with name: seats.i
           });
-        seen.add(s);
+        seen.add(s.value);
       });
     })
     .optional(),

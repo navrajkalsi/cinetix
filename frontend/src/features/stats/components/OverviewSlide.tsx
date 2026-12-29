@@ -5,7 +5,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import type { Props, Stats } from "../types";
+import type { Props, StatsFull } from "../types";
 import { Separator } from "@/components/ui/separator";
 import Bold from "@/components/Bold";
 import {
@@ -89,7 +89,7 @@ function gridItem(
 
 // adds avg runtime to bookings with missing runtime
 // converts time to a formated string
-function totalTime(stats: Stats) {
+function totalTime(stats: StatsFull) {
   const avgRuntime = 110; // avg runtime of a movie to add for unaccounted for movies
 
   if (!stats.bookings_without_minutes)
@@ -112,7 +112,7 @@ function totalTime(stats: Stats) {
   );
 }
 
-function totalCost(stats: Stats) {
+function totalCost(stats: StatsFull) {
   const avgTicket = 12.5;
 
   if (!stats.bookings_without_cost)

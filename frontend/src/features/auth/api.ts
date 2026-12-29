@@ -8,5 +8,5 @@ export const api = {
       body: JSON.stringify({ code }),
     }),
   getUser: async (signal?: AbortSignal) =>
-    await fetchAPI<User>("/auth/me", { signal }),
+    await fetchAPI<User>("/auth/me", { signal }, true),
 };

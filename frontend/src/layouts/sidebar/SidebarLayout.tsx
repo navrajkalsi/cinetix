@@ -7,12 +7,11 @@ import Backdrop from "./components/Backdrop";
 export default function SidebarLayout() {
   const data: LoaderData = useLoaderData();
 
+  console.log(data.filteredData.years);
+
   // remount the sidebar to collapse it when visiting other pages
   return (
-    <SidebarProvider
-      defaultOpen={data.filteredData.activePage === "bookings"}
-      className="size-full max-w-full max-h-full flex relative"
-    >
+    <SidebarProvider className="size-full max-w-full max-h-full flex relative">
       <FiltersSidebar {...data} />
       <Outlet context={{ ...data.filteredData } satisfies OutletData} />
       <Backdrop />

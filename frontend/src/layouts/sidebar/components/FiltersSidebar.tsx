@@ -48,9 +48,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import type { User } from "@/features/auth/types";
 import { Button } from "@/components/ui/button";
+import UserAvatar from "./UserAvatar";
 
 export default function FiltersSidebar({
   user,
@@ -62,6 +62,8 @@ export default function FiltersSidebar({
   const navigate = useNavigate();
   const activePage = filteredData.activePage;
   const filters = filteredData.filters;
+
+  console.log(filteredData.years);
 
   return (
     <>
@@ -79,6 +81,8 @@ export default function FiltersSidebar({
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarHeader>
+
+        <SidebarSeparator className="bg-muted-foreground h-0.5 rounded-full" />
 
         <SidebarContent className="gap-5">
           {pagesGroup(navigate, activePage)}
@@ -114,7 +118,8 @@ function pagesGroup(navigate: NavigateFunction, activePage: Page) {
       <SidebarGroupLabel>Pages</SidebarGroupLabel>
       <SidebarMenu className="gap-2.5">
         {PageKeys.map((key) => {
-          if (key === "create") return <Fragment key={key} />;
+          if (key === "create" || key === "account")
+            return <Fragment key={key} />;
           const pageName = capitalize(key);
           const page = Pages[key];
           const Icon = page.icon;
@@ -124,6 +129,7 @@ function pagesGroup(navigate: NavigateFunction, activePage: Page) {
               <SidebarMenuButton
                 tooltip={pageName}
                 isActive={key === activePage}
+                disabled={key === activePage}
                 onClick={() => navigate(page.path)}
               >
                 <Icon />
@@ -256,9 +262,15 @@ function footer(
           <DropdownMenuTrigger
             nativeButton
             className="p-2"
-            render={<SidebarMenuButton size="lg" tooltip="Account" />}
+            render={
+              <SidebarMenuButton
+                isActive={activePage === "account"}
+                size="lg"
+                tooltip="Account"
+              />
+            }
           >
-            {userAvatar(user)}
+            <UserAvatar user={user} />
           </DropdownMenuTrigger>
           <DropdownMenuContent
             align="end"
@@ -268,18 +280,20 @@ function footer(
             <DropdownMenuGroup>
               <DropdownMenuLabel className="font-normal">
                 <div className="flex items-center gap-2 p-1 text-start text-sm">
-                  {userAvatar(user)}
+                  <UserAvatar user={user} />
                 </div>
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup className="flex flex-col gap-0.5">
               <DropdownMenuItem
+                nativeButton
                 className="cursor-pointer w-full justify-baseline"
                 render={
                   <Button
                     type="button"
-                    variant="ghost"
+                    variant={activePage === "account" ? "default" : "ghost"}
+                    disabled={activePage === "account"}
                     onClick={() => navigate("/account")}
                   />
                 }
@@ -288,6 +302,7 @@ function footer(
                 Account
               </DropdownMenuItem>
               <DropdownMenuItem
+                nativeButton
                 className="cursor-pointer w-full justify-baseline"
                 render={
                   <Button
@@ -322,26 +337,4 @@ function applyFiler(filters: Partial<Filters>, navigate: NavigateFunction) {
   if ("format" in filters) setOrDelete("format", filters.format);
 
   navigate({ search: params.toString() }, { replace: true }); // do not add history record
-}
-
-function userAvatar(user: User) {
-  const username = user.first_name + " " + user.last_name;
-  return (
-    <>
-      <Avatar>
-        <AvatarImage alt={username} src={user.profile_picture ?? ""} />
-        <AvatarFallback className="bg-muted-foreground text-background">
-          {initiales(user)}
-        </AvatarFallback>
-      </Avatar>
-      <div className="grid flex-1 text-start text-sm leading-tight">
-        <span className="truncate font-medium">{username}</span>
-        {user.email && <span className="truncate text-xs">{user.email}</span>}
-      </div>
-    </>
-  );
-}
-
-function initiales(user: User) {
-  return user.first_name.charAt(0) + user.last_name.charAt(0);
 }

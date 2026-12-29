@@ -1,5 +1,7 @@
 import { format, parse, parseISO } from "date-fns";
 import { toast } from "./components/ui/toast";
+import type { User } from "./features/auth/types";
+import { today } from "./constants";
 
 export function showErrorToast(error: string) {
   toast.add({ id: error, description: error, type: "error", priority: "high" });
@@ -66,4 +68,12 @@ export function shuffle<T>(arr: T[]): T[] {
 
 export function capitalize(s: string) {
   return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase();
+}
+
+export function initiales(user: User) {
+  return user.first_name.charAt(0) + user.last_name.charAt(0);
+}
+
+export function isCurrentYear(date: Date) {
+  return date.getFullYear() === today.getFullYear();
 }

@@ -17,6 +17,7 @@ import BookingCard from "../bookings/components/BookingCard";
 import { Button } from "@/components/ui/button";
 import { CheckIcon, PenIcon } from "lucide-react";
 import BookingShimmer from "./components/BookingShimmer";
+import { formatISO } from "date-fns";
 
 export default function Create() {
   const [formState, setFormState] = useState<FormState>({ status: "filling" });
@@ -31,7 +32,7 @@ export default function Create() {
       navigate(`/bookings/${booking.id}`);
       context.client.removeQueries({ queryKey: ["bookings"] });
     },
-    onError: (e) => {
+    onError: (_e) => {
       setFormState({ status: "filling" });
       showErrorToast("Failed to register the booking. Please try again.");
     },
@@ -46,10 +47,14 @@ export default function Create() {
     if (formState.status === "submitting") return; // recalled
     const create = {
       ...model,
-      date: model.date.toString(),
-      time: model.time?.toString() ?? null,
+      date: formatISO(model.date, { representation: "date" }),
+      time: model.time
+        ? formatISO(model.time, { representation: "time" })
+        : null,
     } satisfies BookingCreate;
 
+    console.log("create");
+    console.log({ ...create });
     setFormState({ status: "submitting", data: create });
     mutation.mutate(create);
   }

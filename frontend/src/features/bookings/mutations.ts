@@ -7,4 +7,8 @@ export const mutations = {
     mutationKey: ["bookings", "create"] as const,
     mutationFn: async (booking: BookingCreate) => api.add(booking),
   }),
+  delete: mutationOptions({
+    mutationKey: ["bookings", "delete"] as const,
+    mutationFn: async (id: number) => api.delete(id),
+  }),
 };

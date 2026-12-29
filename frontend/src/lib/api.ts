@@ -1,5 +1,5 @@
 import { persister, queryClient } from "@/queryClient";
-import router from "@/router";
+import router from "@/router.ts";
 import { showErrorToast } from "@/utils";
 
 // Every API error that will hit the error boundary.
@@ -40,10 +40,11 @@ function unauthorized() {
 //
 // Every call unauthorized call made through this function will lead to "/signin" redirect and
 // clearing of query cache and local storage.
-// Redirect is skipped if the user is already on "/signin"
+// Redirect can be skipped using the `skipRedirect` parameter.
 export default async function fetchAPI<T>(
   path: string,
   init?: RequestInit,
+  skipRedirect: boolean = false,
 ): Promise<T> {
   let res: Response;
   try {
@@ -63,8 +64,7 @@ export default async function fetchAPI<T>(
     throw new ApiError();
   }
 
-  if (res.status === 401 && window.location.pathname !== "/signin")
-    unauthorized();
+  if (res.status === 401 && !skipRedirect) unauthorized();
 
   if (!res.ok) {
     const body: ApiErrorBody | null = await res.json().catch(() => null);

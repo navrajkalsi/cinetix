@@ -71,7 +71,7 @@ export default function BookingForm({
       setMovie(movie);
       context.client.removeQueries({ queryKey: ["movies"] });
     },
-    onError: (e) =>
+    onError: (_e) =>
       showErrorToast("Failed to register the movie. Please try again."),
   });
   const locationMutation = useMutation({
@@ -80,7 +80,7 @@ export default function BookingForm({
       setLocation(location);
       context.client.removeQueries({ queryKey: ["locations"] });
     },
-    onError: (e) =>
+    onError: (_e) =>
       showErrorToast("Failed to register the location. Please try again."),
   });
 
@@ -107,7 +107,7 @@ export default function BookingForm({
     const valid = await form.trigger("seats");
     if (!valid) return;
 
-    append(undefined);
+    append({ value: "" });
     setFocusLast(true);
   }
 
@@ -122,7 +122,7 @@ export default function BookingForm({
       external_id: formData.id ?? null,
       date: formData.date,
       time: formData.time ? parseTime(formData.time + ":00") : null,
-      seats: formData.seats ?? [],
+      seats: formData.seats?.map((s) => s.value) ?? [],
       price: formData.price ?? null,
       movie_id: movie.id,
       location_id: location.id,
@@ -234,7 +234,7 @@ export default function BookingForm({
                 {fields.map((field, index) => (
                   <Controller
                     key={field.id} // must use field.id
-                    name={`seats.${index}`}
+                    name={`seats.${index}.value`}
                     control={form.control}
                     render={({ field, fieldState }) => (
                       <SeatInput

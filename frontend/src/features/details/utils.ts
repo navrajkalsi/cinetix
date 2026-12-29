@@ -30,9 +30,10 @@ export function getPageData(id: number, filteredData: OutletData) {
         page: "formats",
         data: find(id, filteredData.formats),
       } satisfies PageData;
-    case "create":
-      throw new Error("Invalid path for details");
   }
+  throw new Error(
+    `Invalid path for details, activating page: ${filteredData.activePage}`,
+  );
 }
 
 export function narrowBookings(pageData: PageData, bookings: BookingFull[]) {
@@ -51,7 +52,8 @@ export function narrowBookings(pageData: PageData, bookings: BookingFull[]) {
       return bookings.filter(
         (booking) => booking.format_id === pageData.data.id,
       );
-    case "create":
-      throw new Error("Invalid path for details");
   }
+  throw new Error(
+    `Invalid path for details, activating page: ${pageData.page}`,
+  );
 }

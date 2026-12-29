@@ -10,4 +10,9 @@ export const api = {
       body: JSON.stringify(booking),
       signal,
     }),
+  delete: async (id: number, signal?: AbortSignal) =>
+    await fetchAPI<void>("/bookings/" + id, {
+      method: "DELETE",
+      signal,
+    }),
 };

@@ -24,7 +24,7 @@ interface Props {
   filters: FiltersFull;
 }
 
-export default function BookingItem({ booking, activePage, filters }: Props) {
+export default function BookingCard({ booking, activePage, filters }: Props) {
   const movie = booking.movie;
   const location = booking.location;
   const format = booking.format;

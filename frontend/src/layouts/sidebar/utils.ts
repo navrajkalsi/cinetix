@@ -47,14 +47,7 @@ export function applyFilters(
   const formats: Map<number, Format> = new Map();
 
   const filterBooking = (booking: BookingFull) => {
-    if (validFilters.includes("year") && filters.year)
-      // include all future bookings with current year
-      if (
-        filters.year === today.getFullYear() &&
-        booking.date.getFullYear() < filters.year
-      )
-        return false;
-      else if (booking.date.getFullYear() !== filters.year) return false;
+    const bookingYear = booking.date.getFullYear();
 
     if (
       validFilters.includes("movie") &&
@@ -77,15 +70,29 @@ export function applyFilters(
     )
       return false;
 
-    // merge future years to current year
-    years.add(
-      booking.date.getFullYear() >= today.getFullYear()
-        ? today.getFullYear()
-        : booking.date.getFullYear(),
-    );
+    years.add(bookingYear);
     movies.set(booking.movie_id, booking.movie);
     locations.set(booking.location_id, booking.location);
     formats.set(booking.format_id, booking.format);
+
+    // year filter is handled a little differently for bookings page.
+    // if year is not filtered, then bookings from current and upcoming years must be present
+    // if year is provided, then bookings from that specific year must be present
+    if (
+      activePage === "bookings" &&
+      !filters.year &&
+      bookingYear < today.getFullYear()
+    )
+      return false;
+
+    // year is a valid filter and year was provided
+    if (
+      validFilters.includes("year") &&
+      filters.year &&
+      bookingYear !== filters.year
+    )
+      return false;
+
     return true;
   };
 

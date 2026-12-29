@@ -72,16 +72,22 @@ export default function BookingCard({
   return (
     <Card
       className={cn(
-        "group shadow-booking-card h-full aspect-2/3 bg-cover bg-center max-w-full rounded-10xl justify-end p-0 duration-500",
+        "group shadow-booking-card h-full aspect-2/3 bg-cover bg-center max-w-full rounded-10xl justify-end p-0 duration-500 [content-visibility:auto] relative overflow-hidden",
         hoverScale && "hover:scale-105",
         ringGlow &&
         "border-muted-foreground/50 border-0 outline-5 outline-foreground/50 outline-offset-5",
         visit && "cursor-pointer",
         className,
       )}
-      style={{ backgroundImage: `url(${bg})` }}
       onClick={handleClick}
     >
+      <img
+        src={bg}
+        aria-hidden
+        loading="lazy"
+        decoding="async"
+        className="absolute inset-0 size-full object-cover rounded-[inherit] pointer-events-none"
+      />
       {contentVisible !== false && (
         <CardContent
           className={cn(

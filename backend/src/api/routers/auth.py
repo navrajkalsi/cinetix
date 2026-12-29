@@ -56,7 +56,7 @@ def logout(
 
     session.delete(auth_session)
     session.commit()
-    response.delete_cookie(COOKIE_KEY)
+    response.delete_cookie(COOKIE_KEY, path="/")
 
 
 @router.get("/me")

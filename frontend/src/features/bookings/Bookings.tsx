@@ -12,7 +12,7 @@ import EmtpyBookings from "@/components/EmptyBookings";
 export default function Bookings() {
   const { filters, bookings }: OutletData = useOutletContext();
   const list = useRef<HTMLDivElement | null>(null);
-  const showUpcoming = !filters.year || filters.year === today.getFullYear();
+  const showUpcoming = !filters.year;
 
   // reset scroll on filters change
   useEffect(() => {
@@ -37,17 +37,11 @@ export default function Bookings() {
     <div className="size-full flex flex-col overflow-auto justify-center">
       <div className="font-heading m-8 text-xl flex justify-between items-center">
         <span>
-          Bookings
-          {filters.year && (
-            <FilterText
-              filter="yearBooking"
-              data={
-                filters.year === today.getFullYear()
-                  ? `${filters.year} & upcoming`
-                  : filters.year
-              }
-            />
-          )}
+          {showUpcoming ? "Upcoming & recent bookings " : "Bookings "}
+          <FilterText
+            filter="yearBooking"
+            data={filters.year ?? today.getFullYear()}
+          />
           {filters.location && (
             <FilterText filter="location" data={filters.location.name} />
           )}

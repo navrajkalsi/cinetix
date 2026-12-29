@@ -13,7 +13,6 @@ import type { BookingFull } from "@/features/bookings/types";
 import type { Movie } from "@/features/movies/types";
 import type { Location } from "@/features/locations/types";
 import type { Format } from "@/features/formats/types";
-import { today } from "@/constants";
 import { parseDate, parseTime } from "@/utils";
 
 // This is the most important loader in the project
@@ -21,8 +20,6 @@ import { parseDate, parseTime } from "@/utils";
 // prepares bookings, extends them to include full lookup models instead of ids.
 // parses the raw date and time strings
 // filters the bookings based on the current page.
-// filters years array will merge any future years into current year
-
 function find<T extends { id: number }>(
   needle: number,
   haystack: Map<number, T>,
@@ -60,12 +57,8 @@ export const loader =
           ]);
           const date = parseDate(booking.date);
           const time = booking.time ? parseTime(booking.time) : null;
-          // only add till current year to filters
-          years.add(
-            date.getFullYear() > today.getFullYear()
-              ? today.getFullYear()
-              : date.getFullYear(),
-          );
+
+          years.add(date.getFullYear());
           movies.set(movie.id, movie);
           locations.set(location.id, location);
           formats.set(format.id, format);
@@ -85,10 +78,7 @@ export const loader =
       // therefore if the user enters invalid ids manually in the url, the filter is not applied.
       const filters = {
         // current year should be the max allowed filter
-        year:
-          filtersBare.year && filtersBare.year > today.getFullYear()
-            ? today.getFullYear()
-            : filtersBare.year,
+        year: filtersBare.year,
         movie: filtersBare.movie ? movies.get(filtersBare.movie) : undefined,
         location: filtersBare.location
           ? locations.get(filtersBare.location)

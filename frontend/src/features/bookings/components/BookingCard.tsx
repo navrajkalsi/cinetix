@@ -1,19 +1,8 @@
 import { Link, useNavigate } from "react-router";
 import { Card, CardContent } from "@/components/ui/card";
 import { Item, ItemDescription, ItemTitle } from "@/components/ui/item";
-import {
-  CloudCogIcon,
-  Link2Icon,
-  UserPenIcon,
-  UserPlusIcon,
-} from "lucide-react";
+import { Link2Icon } from "lucide-react";
 import { cn } from "cn";
-import { Badge } from "@/components/ui/badge";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { formatDate, formatTime } from "@/utils";
 import type { BookingFull } from "../types";
 import { tmdbBaseUrl, tmdbPosterSizes } from "@/constants";
@@ -37,29 +26,6 @@ interface Props {
   className?: string;
 }
 
-function getItem(title: string, description: string, link?: string) {
-  return (
-    <Item className="flex flex-row justify-between font-heading items-center gap-2.5">
-      <ItemDescription className="font-semibold text-base w-fit shrink-0">
-        {description}
-      </ItemDescription>
-      <ItemTitle className="text-base flex-1 text-right min-w-0 justify-end">
-        {link ? (
-          <Link
-            to={link}
-            className="link inline-flex items-center justify-end flex-wrap gap-2 text-base/relaxed"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {title} <Link2Icon className="size-4" />
-          </Link>
-        ) : (
-          <>{title}</>
-        )}
-      </ItemTitle>
-    </Item>
-  );
-}
-
 export default function BookingCard({
   booking,
   contentVisible,
@@ -81,9 +47,14 @@ export default function BookingCard({
         shadow && "shadow-booking-card",
         ringGlow &&
         "border-muted-foreground/50 border-0 outline-5 outline-foreground/50 outline-offset-5",
-        visit && "cursor-pointer",
+        visit &&
+        "cursor-pointer focus-visible:ring-4 focus-visible:ring-accent",
         className,
       )}
+      tabIndex={visit ? 0 : undefined}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && e.target === e.currentTarget) handleClick();
+      }}
       onClick={handleClick}
     >
       <img
@@ -96,9 +67,10 @@ export default function BookingCard({
       {contentVisible !== false && (
         <CardContent
           className={cn(
-            "bg-background/55 w-full rounded-10xl backdrop-blur-sm py-5 z-10 duration-300 flex flex-col",
+            "bg-background/55 w-full rounded-[inherit] backdrop-blur-md p-5 z-10 motion-safe:duration-300 flex flex-col gap-2",
             contentVisible !== true && "translate-y-full",
-            contentVisible === undefined && "group-hover:translate-y-0",
+            contentVisible === undefined &&
+            "group-hover:translate-y-0 group-focus-within:translate-y-0 [@media(hover:none)]:translate-y-0",
           )}
         >
           {getItem(
@@ -119,45 +91,33 @@ export default function BookingCard({
           {getItem(formatDate(booking.date), "Date")}
           {booking.time && getItem(formatTime(booking.time), "Time")}
           {booking.price && getItem(`$${booking.price}`, "Price")}
-          {booking.external_id && getItem(booking.external_id, "Booking ID")}
           {booking.seats.length > 0 &&
             getItem(booking.seats.join(", "), "Seats")}
-
-          <Tooltip>
-            <TooltipTrigger
-              render={
-                <Badge variant="outline" className="self-center">
-                  {booking.source === "auto" && (
-                    <>
-                      <CloudCogIcon data-icon="inline-start" /> Auto generated
-                    </>
-                  )}
-                  {booking.source === "manual" && (
-                    <>
-                      <UserPlusIcon data-icon="inline-start" /> User created
-                    </>
-                  )}
-                  {booking.source === "auto_edit" && (
-                    <>
-                      <UserPenIcon data-icon="inline-start" /> Auto generated,
-                      with user edits
-                    </>
-                  )}
-                </Badge>
-              }
-            />
-
-            <TooltipContent side="top" className="text-center">
-              {booking.source === "auto" &&
-                "This booking was generated automatically from email."}
-              {booking.source === "manual" &&
-                "This booking was created manually by the user."}
-              {booking.source === "auto_edit" &&
-                "Originally this booking was generated automatically, but the user has made some edits."}
-            </TooltipContent>
-          </Tooltip>
         </CardContent>
       )}
     </Card>
+  );
+}
+
+function getItem(title: string, description: string, link?: string) {
+  return (
+    <Item className="flex flex-row justify-between font-heading items-center gap-2.5">
+      <ItemDescription className="font-semibold text-base w-fit shrink-0">
+        {description}
+      </ItemDescription>
+      <ItemTitle className="text-base flex-1 text-right min-w-0 justify-end">
+        {link ? (
+          <Link
+            to={link}
+            className="link inline-flex items-center justify-end flex-wrap gap-2 text-base/relaxed"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {title} <Link2Icon className="size-4" />
+          </Link>
+        ) : (
+          <>{title}</>
+        )}
+      </ItemTitle>
+    </Item>
   );
 }

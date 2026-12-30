@@ -25,12 +25,12 @@ export default function List({ bookings, showUpcoming }: Props) {
 
   return (
     <div
-      className="size-full overflow-x-scroll overflow-y-hidden flex gap-8"
+      className="size-full overflow-x-scroll flex gap-8"
       onWheel={handleWheel}
       ref={list}
     >
       {upcomingBookings.length > 0 && (
-        <div className="w-fit h-full flex pb-20 p-10 gap-15">
+        <div className="w-fit h-full flex p-15 gap-15">
           {upcomingBookings.map((booking) => (
             <BookingCard
               booking={booking}
@@ -44,10 +44,10 @@ export default function List({ bookings, showUpcoming }: Props) {
       )}
 
       {upcomingBookings.length > 0 && recentBookings.length > 0 && (
-        <Separator orientation="vertical" className="w-1 mb-16 mt-4" />
+        <Separator orientation="vertical" className="w-1 my-15" />
       )}
 
-      <div className="w-fit h-full flex pb-20 p-10 gap-15">
+      <div className="w-fit h-full flex p-15 gap-15">
         {recentBookings.map((booking) => (
           <BookingCard booking={booking} key={booking.id} visit shadow />
         ))}

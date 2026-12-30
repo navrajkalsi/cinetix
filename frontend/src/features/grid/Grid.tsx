@@ -10,12 +10,12 @@ export default function Grid() {
     useOutletContext();
 
   return (
-    <div className="size-full flex flex-col">
+    <div className="size-full min-w-0 flex flex-col">
       <Header>
         {HeaderTitle(activePage, movies, locations, formats, filters)}
       </Header>
 
-      <div className="grid grid-cols-4 size-full gap-12 p-8 pt-16">
+      <div className="flex-1 min-h-0 overflow-y-auto grid grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] content-start gap-x-10 gap-y-12 p-8">
         {activePage === "movies" &&
           movies.map((movie, i) => (
             <ListItem key={i} title={movie.name} page={"/movies/" + movie.id}>

@@ -119,7 +119,6 @@ export default function BookingForm({
 
     onConfirm({
       id: 0, // temp
-      external_id: formData.id ?? null,
       date: formData.date,
       time: formData.time ? parseTime(formData.time + ":00") : null,
       seats: formData.seats?.map((s) => s.value) ?? [],
@@ -130,7 +129,6 @@ export default function BookingForm({
       movie,
       location,
       format: formData.format,
-      source: "manual",
     } satisfies BookingFull);
   }, [movie, location, formData, onConfirm]);
 

@@ -15,7 +15,6 @@ import {
   ArmchairIcon,
   CalendarDaysIcon,
   Clock2Icon,
-  IdCardIcon,
   Link2Icon,
   ReceiptIcon,
   TrashIcon,
@@ -59,8 +58,6 @@ export default function BookingDetails({ booking }: Props) {
             getCardItem(booking.seats.join(", "), "Seats", ArmchairIcon)}
           {booking.price &&
             getCardItem(`$ ${booking.price}`, "Price", ReceiptIcon)}
-          {booking.external_id &&
-            getCardItem(booking.external_id, "Booking ID", IdCardIcon)}
         </div>
 
         <Separator className="h-0.75 my-5" />

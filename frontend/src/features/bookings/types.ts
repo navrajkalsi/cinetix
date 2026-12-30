@@ -4,7 +4,6 @@ import type { Location } from "../locations/types";
 
 // Model with common fields for all booking models.
 interface BookingBase {
-  external_id: string | null;
   date: string;
   time: string | null;
   seats: string[];
@@ -12,7 +11,6 @@ interface BookingBase {
   movie_id: number;
   location_id: number;
   format_id: number;
-  source: "manual" | "auto" | "auto_edit";
 }
 
 // Model received from backend API.

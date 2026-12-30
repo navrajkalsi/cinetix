@@ -1,10 +1,9 @@
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import {
   ArmchairIcon,
   CalendarDaysIcon,
   Clock2Icon,
   FilmIcon,
-  IdCardIcon,
   MapPinIcon,
   ReceiptIcon,
   VideoIcon,
@@ -25,6 +24,9 @@ interface Props {
 }
 
 export default function BookingCard({ booking, activePage, filters }: Props) {
+  const navigate = useNavigate();
+  const handleClick = () => navigate(`/bookings/${booking.id}`);
+
   const movie = booking.movie;
   const location = booking.location;
   const format = booking.format;
@@ -38,7 +40,10 @@ export default function BookingCard({ booking, activePage, filters }: Props) {
   };
 
   return (
-    <div className="bg-background/80 rounded-5xl flex gap-4 p-4 h-fit m-1 max-w-full">
+    <div
+      className="bg-background/80 rounded-5xl flex gap-4 p-4 h-fit m-1 max-w-full duration-300 hover:scale-102 cursor-pointer"
+      onClick={handleClick}
+    >
       {activePage !== "movies" && (
         <div
           className="aspect-2/3 rounded-xl max-h-full h-full w-auto bg-center bg-cover"
@@ -75,10 +80,6 @@ export default function BookingCard({ booking, activePage, filters }: Props) {
 
           {booking.price
             ? labelIcon("$" + booking.price, ReceiptIcon)
-            : incrementBlanks()}
-
-          {booking.external_id
-            ? labelIcon(booking.external_id, IdCardIcon)
             : incrementBlanks()}
 
           {Array.from({ length: blanks }).map((_, i) => (

@@ -23,7 +23,7 @@ export default function Details() {
   } satisfies OutletData;
 
   return (
-    <div className="size-full flex p-12 gap-12">
+    <div className="size-full flex p-12 gap-12 max-w-full max-h-full overflow-hidden">
       {getDetails(pageData, narrowedData)}
       {getPreview(pageData)}
     </div>

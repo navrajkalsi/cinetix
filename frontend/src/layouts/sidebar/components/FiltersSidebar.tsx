@@ -63,8 +63,6 @@ export default function FiltersSidebar({
   const activePage = filteredData.activePage;
   const filters = filteredData.filters;
 
-  console.log(filteredData.years);
-
   return (
     <>
       <Sidebar variant="sidebar" collapsible="icon">

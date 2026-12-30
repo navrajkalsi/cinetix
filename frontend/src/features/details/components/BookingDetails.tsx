@@ -33,12 +33,9 @@ export default function BookingDetails({ booking }: Props) {
     ...mutations.delete,
     onSuccess: async (_, __, ___, context) => {
       context.client.removeQueries({ queryKey: ["bookings"] });
+      navigate(-1);
     },
   });
-  const handleDelete = () => {
-    mutation.mutate(booking.id);
-    navigate(-1);
-  };
 
   return (
     <>
@@ -72,7 +69,7 @@ export default function BookingDetails({ booking }: Props) {
           <Button
             variant="destructive"
             className="text-xl p-6"
-            onClick={handleDelete}
+            onClick={() => mutation.mutate(booking.id)}
           >
             Delete
             <TrashIcon data-icon="inline-end" className="size-5" />

@@ -29,8 +29,8 @@ export default function Create() {
   const mutation = useMutation({
     ...mutations.create,
     onSuccess: async (booking, _, __, context) => {
-      navigate(`/bookings/${booking.id}`);
       context.client.removeQueries({ queryKey: ["bookings"] });
+      navigate(`/bookings/${booking.id}`);
     },
     onError: (_e) => {
       setFormState({ status: "filling" });
@@ -53,8 +53,6 @@ export default function Create() {
         : null,
     } satisfies BookingCreate;
 
-    console.log("create");
-    console.log({ ...create });
     setFormState({ status: "submitting", data: create });
     mutation.mutate(create);
   }
@@ -75,10 +73,10 @@ export default function Create() {
           }}
         >
           <DialogContent
-            className="z-50 h-max max-h-full rounded-10xl w-max flex flex-col items-center"
+            className="h-4/5 max-h-full rounded-10xl flex flex-col items-center w-auto sm:max-w-full px-0"
             showCloseButton={false}
           >
-            <DialogHeader className="flex flex-col items-center gap-5">
+            <DialogHeader className="flex flex-col items-center gap-5 h-full">
               <DialogTitle className="text-xl text-center">
                 Looking Good?
               </DialogTitle>

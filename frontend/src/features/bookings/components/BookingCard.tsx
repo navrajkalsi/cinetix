@@ -27,9 +27,12 @@ interface Props {
   contentVisible?: boolean;
   // scale up on hover
   hoverScale?: boolean;
-  // add box shadow
+  // box shadow around the card
+  shadow?: boolean;
+  // add ring around the card
   ringGlow?: boolean;
   // visit booking page on click
+  // and other respective fields
   visit?: boolean;
   className?: string;
 }
@@ -61,6 +64,7 @@ export default function BookingCard({
   booking,
   contentVisible,
   hoverScale = true,
+  shadow = false,
   ringGlow = false,
   visit = false,
   className,
@@ -72,8 +76,9 @@ export default function BookingCard({
   return (
     <Card
       className={cn(
-        "group shadow-booking-card h-full aspect-2/3 bg-cover bg-center max-w-full rounded-10xl justify-end p-0 duration-500 [content-visibility:auto] relative overflow-hidden",
+        "group h-full aspect-2/3 bg-cover bg-center max-w-full rounded-10xl justify-end p-0 duration-500 [content-visibility:auto] relative overflow-hidden",
         hoverScale && "hover:scale-105",
+        shadow && "shadow-booking-card",
         ringGlow &&
         "border-muted-foreground/50 border-0 outline-5 outline-foreground/50 outline-offset-5",
         visit && "cursor-pointer",
@@ -96,16 +101,20 @@ export default function BookingCard({
             contentVisible === undefined && "group-hover:translate-y-0",
           )}
         >
-          {getItem(booking.movie.name, "Movie", `/movies/${booking.movie_id}`)}
+          {getItem(
+            booking.movie.name,
+            "Movie",
+            visit ? `/movies/${booking.movie_id}` : undefined,
+          )}
           {getItem(
             booking.location.name,
             "Location",
-            `/locations/${booking.location_id}`,
+            visit ? `/locations/${booking.location_id}` : undefined,
           )}
           {getItem(
             booking.format.name,
             "Format",
-            `/formats/${booking.format_id}`,
+            visit ? `/formats/${booking.format_id}` : undefined,
           )}
           {getItem(formatDate(booking.date), "Date")}
           {booking.time && getItem(formatTime(booking.time), "Time")}

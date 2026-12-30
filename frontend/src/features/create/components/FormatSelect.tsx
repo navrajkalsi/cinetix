@@ -67,7 +67,7 @@ export default function FormatSelect({
           <SelectValue placeholder="IMAX" />
         </SelectTrigger>
         <SelectContent alignItemWithTrigger={false}>
-          <SelectGroup>
+          <SelectGroup className="max-h-60 overflow-y-auto">
             {formats.map((format) => (
               <SelectItem key={format.id} value={format}>
                 {format.name}

@@ -62,23 +62,33 @@ export const PageFilters: Record<Page, readonly Filter[]> = {
   account: [],
 };
 
-// bookings with applied filters for the specified page.
-// the years and other look up models listed are derived from the said filtered bookings.
-export interface OutletData {
-  filters: FiltersFull;
-  activePage: Page;
-  bookings: BookingFull[];
-  // generated in loader so that all the future booking years are stored as current year
-  // this is to display a filter of "thisyear and upcoming"
-  years: number[];
+export interface Lookups {
   movies: Movie[];
   locations: Location[];
   formats: Format[];
 }
 
+export interface Collection extends Lookups {
+  // parent bookings from which other fields in this object are derived from.
+  bookings: BookingFull[];
+  years: number[];
+}
+
+// bookings with applied filters for the specified page.
+// the years and other look up models listed are derived from the said filtered bookings.
+export interface OutletData {
+  filters: FiltersFull;
+  activePage: Page;
+  // is the active page the last route child
+  primaryPage: boolean;
+  unfiltered: Collection;
+  filtered: Collection;
+}
+
 export interface LoaderData {
-  user: User;
+  // if no user is defined, then the data is of the creator
+  user: User | null;
   // Full stats with movie,location and format models.
-  statsFull: StatsFull;
-  filteredData: OutletData;
+  stats: StatsFull;
+  outletData: OutletData;
 }

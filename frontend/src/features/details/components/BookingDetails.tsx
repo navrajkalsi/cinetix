@@ -31,7 +31,9 @@ export default function BookingDetails({ booking }: Props) {
   const mutation = useMutation({
     ...mutations.delete,
     onSuccess: async (_, __, ___, context) => {
-      context.client.removeQueries({ queryKey: ["bookings"] });
+      context.client.removeQueries({
+        predicate: (q) => q.queryKey.includes("bookings"),
+      });
       navigate(-1);
     },
   });

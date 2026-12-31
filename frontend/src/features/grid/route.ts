@@ -3,15 +3,15 @@ import Grid from "./Grid";
 
 export const route: RouteObject[] = [
   {
-    path: "/movies",
+    path: "movies",
     Component: Grid,
   },
   {
-    path: "/locations",
+    path: "locations",
     Component: Grid,
   },
   {
-    path: "/formats",
+    path: "formats",
     Component: Grid,
   },
 ];

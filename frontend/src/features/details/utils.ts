@@ -1,38 +1,35 @@
 import type { OutletData } from "@/layouts/sidebar/types";
 import type { PageData } from "./types";
 import type { BookingFull } from "../bookings/types";
+import { findArrayStrict } from "@/utils";
 
-function find<T extends { id: number }>(id: number, values: T[]) {
-  const res = values.find((v) => v.id === id);
-  if (res) return res;
-  throw Error("Entity not found in the supplied array."); // logic error
-}
+export function getPageData(id: number, outletData: OutletData) {
+  const filtered = outletData.filtered;
 
-export function getPageData(id: number, filteredData: OutletData) {
-  switch (filteredData.activePage) {
+  switch (outletData.activePage) {
     case "bookings":
       return {
         page: "bookings",
-        data: find(id, filteredData.bookings),
+        data: findArrayStrict(id, filtered.bookings),
       } satisfies PageData;
     case "movies":
       return {
         page: "movies",
-        data: find(id, filteredData.movies),
+        data: findArrayStrict(id, filtered.movies),
       } satisfies PageData;
     case "locations":
       return {
         page: "locations",
-        data: find(id, filteredData.locations),
+        data: findArrayStrict(id, filtered.locations),
       } satisfies PageData;
     case "formats":
       return {
         page: "formats",
-        data: find(id, filteredData.formats),
+        data: findArrayStrict(id, filtered.formats),
       } satisfies PageData;
   }
   throw new Error(
-    `Invalid path for details, activating page: ${filteredData.activePage}`,
+    `Invalid path for details, activating page: ${outletData.activePage}`,
   );
 }
 
@@ -42,15 +39,15 @@ export function narrowBookings(pageData: PageData, bookings: BookingFull[]) {
       return bookings;
     case "movies":
       return bookings.filter(
-        (booking) => booking.movie_id === pageData.data.id,
+        (booking) => booking.movie.id === pageData.data.id,
       );
     case "locations":
       return bookings.filter(
-        (booking) => booking.location_id === pageData.data.id,
+        (booking) => booking.location.id === pageData.data.id,
       );
     case "formats":
       return bookings.filter(
-        (booking) => booking.format_id === pageData.data.id,
+        (booking) => booking.format.id === pageData.data.id,
       );
   }
   throw new Error(

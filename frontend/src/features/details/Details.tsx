@@ -15,11 +15,14 @@ import BookingDetails from "./components/BookingDetails";
 
 export default function Details() {
   const { id }: LoaderData = useLoaderData();
-  const filteredData: OutletData = useOutletContext();
-  const pageData = getPageData(id, filteredData);
+  const outletData: OutletData = useOutletContext();
+  const pageData = getPageData(id, outletData);
   const narrowedData = {
-    ...filteredData,
-    bookings: narrowBookings(pageData, filteredData.bookings),
+    ...outletData,
+    filtered: {
+      ...outletData.filtered,
+      bookings: narrowBookings(pageData, outletData.filtered.bookings),
+    },
   } satisfies OutletData;
 
   return (
@@ -30,9 +33,9 @@ export default function Details() {
   );
 }
 
-function getDetails(pageData: PageData, filteredData: OutletData) {
+function getDetails(pageData: PageData, outletData: OutletData) {
   const page = pageData.page;
-  const bookings = filteredData.bookings;
+  const bookings = outletData.filtered.bookings;
 
   return (
     <div className="size-full bg-transparent flex flex-col gap-8 font-heading">
@@ -42,13 +45,25 @@ function getDetails(pageData: PageData, filteredData: OutletData) {
         <>
           <div className="bg-foreground/5 backdrop-blur-sm rounded-10xl p-8 w-full flex flex-col gap-4">
             {page === "movies" && (
-              <MovieDetails movie={pageData.data} {...filteredData} />
+              <MovieDetails
+                movie={pageData.data}
+                bookings={bookings}
+                {...outletData}
+              />
             )}
             {page === "locations" && (
-              <LocationDetails location={pageData.data} {...filteredData} />
+              <LocationDetails
+                location={pageData.data}
+                bookings={bookings}
+                {...outletData}
+              />
             )}
             {page === "formats" && (
-              <FormatDetails format={pageData.data} {...filteredData} />
+              <FormatDetails
+                format={pageData.data}
+                bookings={bookings}
+                {...outletData}
+              />
             )}
           </div>
 
@@ -59,10 +74,10 @@ function getDetails(pageData: PageData, filteredData: OutletData) {
             <div className="bg-transparent size-full overflow-y-auto px-4 gap-8 flex flex-col">
               {bookings.length > 0 ? (
                 bookings.map((booking, i) => (
-                  <BookingCard booking={booking} key={i} {...filteredData} />
+                  <BookingCard booking={booking} key={i} {...outletData} />
                 ))
               ) : (
-                <EmtpyBookings {...filteredData} />
+                <EmtpyBookings {...outletData} />
               )}
             </div>
           </div>

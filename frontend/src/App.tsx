@@ -5,6 +5,7 @@ import { GoogleOAuthProvider } from "@react-oauth/google";
 import { Toaster } from "./components/ui/toast";
 import { persister, queryClient } from "./queryClient.ts";
 import router from "./router.ts";
+import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import {
   defaultShouldDehydrateQuery,
   useIsRestoring,
@@ -36,6 +37,7 @@ export default function App() {
         >
           <Toaster />
           <QueryApp />
+          <ReactQueryDevtools initialIsOpen={false} />
         </PersistQueryClientProvider>
       </TooltipProvider>
     </GoogleOAuthProvider>

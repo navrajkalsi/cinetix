@@ -20,7 +20,7 @@ export const signInLoader = (qc: QueryClient) => async (): Promise<null> => {
 
 export const logoutLoader = (qc: QueryClient) => async (): Promise<void> => {
   await fetchAPI("/auth/logout", { method: "POST" }, true);
-  qc.removeQueries({ predicate: (q) => q.queryKey[0] !== "posters" });
+  qc.removeQueries({ queryKey: ["posters"] });
   showLogoutToast();
   throw redirect("/signin");
 };

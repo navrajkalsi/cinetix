@@ -76,17 +76,17 @@ export default function BookingCard({
           {getItem(
             booking.movie.name,
             "Movie",
-            visit ? `/movies/${booking.movie_id}` : undefined,
+            visit ? `/movies/${booking.movie.id}` : undefined,
           )}
           {getItem(
             booking.location.name,
             "Location",
-            visit ? `/locations/${booking.location_id}` : undefined,
+            visit ? `/locations/${booking.location.id}` : undefined,
           )}
           {getItem(
             booking.format.name,
             "Format",
-            visit ? `/formats/${booking.format_id}` : undefined,
+            visit ? `/formats/${booking.format.id}` : undefined,
           )}
           {getItem(formatDate(booking.date), "Date")}
           {booking.time && getItem(formatTime(booking.time), "Time")}

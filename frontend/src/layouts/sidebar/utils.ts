@@ -1,17 +1,18 @@
-import type { BookingFull } from "@/features/bookings/types";
 import {
   FilterKeys,
   PageFilters,
+  type Collection,
   type Filter,
   type Filters,
   type FiltersFull,
-  type OutletData,
   type Page,
 } from "./types";
 import type { Movie } from "@/features/movies/types";
 import type { Location } from "@/features/locations/types";
 import type { Format } from "@/features/formats/types";
 import { today } from "@/constants";
+import type { Stats, StatsFull } from "@/features/stats/types";
+import { findArray, findArrayStrict } from "@/utils";
 
 const yearPattern = /^\d{4}$/; // only 4 digits
 const idPattern = /^\d+$/; // at least one digit
@@ -34,46 +35,60 @@ export function parseFilters(params: URLSearchParams): Filters {
   return out;
 }
 
+export function extendFilters(
+  filters: Filters,
+  unfiltered: Collection,
+): FiltersFull {
+  // extended filters
+  // these filters are always valid, as the models they refer to are derived from the found bookings
+  // therefore if the user enters invalid ids manually in the url, the filter is not applied.
+  return {
+    // current year should be the max allowed filter
+    year: filters.year,
+    movie: filters.movie
+      ? findArray(filters.movie, unfiltered.movies)
+      : undefined,
+    location: filters.location
+      ? findArray(filters.location, unfiltered.locations)
+      : undefined,
+    format: filters.format
+      ? findArray(filters.format, unfiltered.formats)
+      : undefined,
+  } satisfies FiltersFull;
+}
+
+export function extendStats(stats: Stats, unfiltered: Collection): StatsFull {
+  return {
+    ...stats,
+    most_watched_movies: stats.most_watched_movies.map(([id, times]) => [
+      findArrayStrict(id, unfiltered.movies),
+      times,
+    ]),
+    most_visited_locations: stats.most_visited_locations.map(([id, times]) => [
+      findArrayStrict(id, unfiltered.locations),
+      times,
+    ]),
+    most_experienced_formats: stats.most_experienced_formats.map(
+      ([id, times]) => [findArrayStrict(id, unfiltered.formats), times],
+    ),
+  } satisfies StatsFull;
+}
+
 export function applyFilters(
-  unfiltered: BookingFull[],
+  unfiltered: Collection,
   filters: FiltersFull,
   activePage: Page,
 ) {
   const validFilters = PageFilters[activePage];
 
-  const years: Set<number> = new Set();
-  const movies: Map<number, Movie> = new Map();
-  const locations: Map<number, Location> = new Map();
-  const formats: Map<number, Format> = new Map();
+  // filtered lookups, derived when filtering the bookings
+  const years = new Set<number>();
+  const movies = new Set<Movie>();
+  const locations = new Set<Location>();
+  const formats = new Set<Format>();
 
-  const filterBooking = (booking: BookingFull) => {
+  const filtered = unfiltered.bookings.filter((booking) => {
     const bookingYear = booking.date.getFullYear();
-
-    if (
-      validFilters.includes("movie") &&
-      filters.movie &&
-      booking.movie_id !== filters.movie.id
-    )
-      return false;
-
-    if (
-      validFilters.includes("location") &&
-      filters.location &&
-      booking.location_id !== filters.location.id
-    )
-      return false;
-
-    if (
-      validFilters.includes("format") &&
-      filters.format &&
-      booking.format_id !== filters.format.id
-    )
-      return false;
-
-    years.add(bookingYear);
-    movies.set(booking.movie_id, booking.movie);
-    locations.set(booking.location_id, booking.location);
-    formats.set(booking.format_id, booking.format);
 
     // year filter is handled a little differently for bookings page.
     // if year is not filtered, then bookings from current and upcoming years must be present
@@ -93,17 +108,40 @@ export function applyFilters(
     )
       return false;
 
-    return true;
-  };
+    if (
+      validFilters.includes("movie") &&
+      filters.movie &&
+      booking.movie.id !== filters.movie.id
+    )
+      return false;
 
-  const filtered = unfiltered.filter(filterBooking);
+    if (
+      validFilters.includes("location") &&
+      filters.location &&
+      booking.location.id !== filters.location.id
+    )
+      return false;
+
+    if (
+      validFilters.includes("format") &&
+      filters.format &&
+      booking.format.id !== filters.format.id
+    )
+      return false;
+
+    years.add(bookingYear);
+    movies.add(booking.movie);
+    locations.add(booking.location);
+    formats.add(booking.format);
+
+    return true;
+  });
+
   return {
-    filters,
-    activePage,
     bookings: filtered,
     years: Array.from(years),
-    movies: Array.from(movies.values()),
-    locations: Array.from(locations.values()),
-    formats: Array.from(formats.values()),
-  } satisfies OutletData;
+    movies: Array.from(movies),
+    locations: Array.from(locations),
+    formats: Array.from(formats),
+  } satisfies Collection;
 }

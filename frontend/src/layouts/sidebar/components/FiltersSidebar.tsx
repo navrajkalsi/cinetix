@@ -19,8 +19,9 @@ import {
   LogOutIcon,
   PlusIcon,
   SidebarIcon,
+  UserIcon,
 } from "lucide-react";
-import { Fragment, useState } from "react";
+import { useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import {
   PageFilters,
@@ -54,14 +55,14 @@ import UserAvatar from "./UserAvatar";
 
 export default function FiltersSidebar({
   user,
-  statsFull,
-  filteredData,
+  stats,
+  outletData,
 }: LoaderData) {
   const { open, setOpen, toggleSidebar, isMobile } = useSidebar();
   const [statsOpen, setStatsOpen] = useState(false);
   const navigate = useNavigate();
-  const activePage = filteredData.activePage;
-  const filters = filteredData.filters;
+  const activePage = outletData.activePage;
+  const filters = outletData.filters;
 
   return (
     <>
@@ -83,11 +84,11 @@ export default function FiltersSidebar({
         <SidebarSeparator className="bg-muted-foreground h-0.5 rounded-full" />
 
         <SidebarContent className="gap-5">
-          {pagesGroup(navigate, activePage)}
+          {pagesGroup(navigate, activePage, outletData.primaryPage)}
           {PageFilters[activePage].length > 0 && (
             <>
               <SidebarSeparator className="bg-muted-foreground h-0.5 rounded-full" />
-              {filtersGroup(filteredData, navigate, open, setOpen)}
+              {filtersGroup(outletData, navigate, open, setOpen)}
             </>
           )}
         </SidebarContent>
@@ -103,31 +104,38 @@ export default function FiltersSidebar({
           className="flex items-center justify-center w-1/2 h-3/5 sm:max-w-full bg-transparent p-0"
           showCloseButton={false}
         >
-          <Stats stats={statsFull} />
+          <Stats stats={stats} />
         </DialogContent>
       </Dialog>
     </>
   );
 }
 
-function pagesGroup(navigate: NavigateFunction, activePage: Page) {
+function pagesGroup(
+  navigate: NavigateFunction,
+  activePage: Page,
+  primary: boolean,
+) {
   return (
     <SidebarGroup>
       <SidebarGroupLabel>Pages</SidebarGroupLabel>
       <SidebarMenu className="gap-2.5">
         {PageKeys.map((key) => {
-          if (key === "create" || key === "account")
-            return <Fragment key={key} />;
+          if (key === "create" || key === "account") return;
+
           const pageName = capitalize(key);
           const page = Pages[key];
           const Icon = page.icon;
+          const active = key === activePage;
+          const activePrimary = active && primary;
 
           return (
             <SidebarMenuItem key={key}>
               <SidebarMenuButton
                 tooltip={pageName}
-                isActive={key === activePage}
-                disabled={key === activePage}
+                className={active ? "ring-2 ring-accent" : ""}
+                isActive={activePrimary}
+                disabled={activePrimary}
                 onClick={() => navigate(page.path)}
               >
                 <Icon />
@@ -143,13 +151,15 @@ function pagesGroup(navigate: NavigateFunction, activePage: Page) {
 
 // Hidden when the sidebar is collapsed.
 function filtersGroup(
-  filteredData: OutletData,
+  outletData: OutletData,
   navigate: NavigateFunction,
   open: boolean,
   setOpen: (open: boolean) => void,
 ) {
-  const validFilters = PageFilters[filteredData.activePage];
-  const filters = filteredData.filters;
+  const validFilters = PageFilters[outletData.activePage];
+  const filters = outletData.filters;
+  const unfiltered = outletData.unfiltered;
+  const filtered = outletData.filtered;
 
   // active filters
   const activeCount =
@@ -171,6 +181,14 @@ function filtersGroup(
       </SidebarGroup>
     );
 
+  // each input get the unfiltered version when some value is selected
+  // and the cumulative filtered version when no value is selected, which then depends on the
+  // other filtered inputs
+  //
+  // this is skipped when no filter is applied, so that the user sees all possible values for each
+  // input
+  //
+  // the loader is doing a lot of data separation which pays off here.
   return (
     <SidebarGroup className="group-data-[collapsible=icon]:hidden">
       <SidebarGroupLabel className="flex gap-2.5">
@@ -186,7 +204,9 @@ function filtersGroup(
           {validFilters.includes("year") && (
             <YearFilter
               value={filters.year}
-              years={filteredData.years}
+              years={
+                !activeCount || filters.year ? unfiltered.years : filtered.years
+              }
               onValueChange={(y) => applyFiler({ year: y }, navigate)}
             />
           )}
@@ -195,7 +215,11 @@ function filtersGroup(
             <ComboboxFilter
               type="Movie"
               value={filters.movie}
-              list={filteredData.movies}
+              list={
+                !activeCount || filters.movie
+                  ? unfiltered.movies
+                  : filtered.movies
+              }
               onValueChange={(m) => applyFiler({ movie: m?.id }, navigate)}
             />
           )}
@@ -204,7 +228,11 @@ function filtersGroup(
             <ComboboxFilter
               type="Location"
               value={filters.location}
-              list={filteredData.locations}
+              list={
+                !activeCount || filters.location
+                  ? unfiltered.locations
+                  : filtered.locations
+              }
               onValueChange={(l) => applyFiler({ location: l?.id }, navigate)}
             />
           )}
@@ -212,7 +240,11 @@ function filtersGroup(
           {validFilters.includes("format") && (
             <FormatFilter
               value={filters.format}
-              formats={filteredData.formats}
+              formats={
+                !activeCount || filters.format
+                  ? unfiltered.formats
+                  : filtered.formats
+              }
               onValueChange={(f) => applyFiler({ format: f?.id }, navigate)}
             />
           )}
@@ -226,7 +258,7 @@ function footer(
   navigate: NavigateFunction,
   activePage: Page,
   filters: FiltersFull,
-  user: User,
+  user: User | null,
   isMobile: boolean,
   setStatsOpen: (open: boolean) => void,
 ) {
@@ -245,78 +277,95 @@ function footer(
       )}
 
       <SidebarMenuItem>
-        <SidebarMenuButton
-          tooltip="Create new booking"
-          isActive={activePage === "create"}
-          onClick={() => navigate("/create")}
-        >
-          <PlusIcon />
-          <span>Add Booking</span>
-        </SidebarMenuButton>
+        {user ? (
+          <SidebarMenuButton
+            tooltip="Create new booking"
+            isActive={activePage === "create"}
+            onClick={() => navigate("/create")}
+          >
+            <PlusIcon />
+            <span>Add Booking</span>
+          </SidebarMenuButton>
+        ) : (
+          <SidebarMenuButton
+            tooltip="Create your account."
+            onClick={() => navigate("/signin")}
+          >
+            <UserIcon />
+            <div className="grid flex-1 text-start text-sm leading-tight">
+              <span className="truncate font-medium">Create your account.</span>
+              <span className="truncate text-xs">
+                and start logging your movies.
+              </span>
+            </div>
+          </SidebarMenuButton>
+        )}
       </SidebarMenuItem>
 
-      <SidebarMenuItem>
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            nativeButton
-            className="p-2"
-            render={
-              <SidebarMenuButton
-                isActive={activePage === "account"}
-                size="lg"
-                tooltip="Account"
-              />
-            }
-          >
-            <UserAvatar user={user} />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent
-            align="end"
-            className="min-w-56"
-            side={isMobile ? "bottom" : "right"}
-          >
-            <DropdownMenuGroup>
-              <DropdownMenuLabel className="font-normal">
-                <div className="flex items-center gap-2 p-1 text-start text-sm">
-                  <UserAvatar user={user} />
-                </div>
-              </DropdownMenuLabel>
-            </DropdownMenuGroup>
-            <DropdownMenuSeparator />
-            <DropdownMenuGroup className="flex flex-col gap-0.5">
-              <DropdownMenuItem
-                nativeButton
-                className="cursor-pointer w-full justify-baseline"
-                render={
-                  <Button
-                    type="button"
-                    variant={activePage === "account" ? "default" : "ghost"}
-                    disabled={activePage === "account"}
-                    onClick={() => navigate("/account")}
-                  />
-                }
-              >
-                <BadgeCheckIcon aria-hidden="true" />
-                Account
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                nativeButton
-                className="cursor-pointer w-full justify-baseline"
-                render={
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    onClick={() => navigate("/logout")}
-                  />
-                }
-              >
-                <LogOutIcon aria-hidden="true" />
-                Log out
-              </DropdownMenuItem>
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      </SidebarMenuItem>
+      {user && (
+        <SidebarMenuItem>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              nativeButton
+              className="p-2"
+              render={
+                <SidebarMenuButton
+                  isActive={activePage === "account"}
+                  size="lg"
+                  tooltip="Account"
+                />
+              }
+            >
+              <UserAvatar user={user} />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              align="end"
+              className="min-w-56"
+              side={isMobile ? "bottom" : "right"}
+            >
+              <DropdownMenuGroup>
+                <DropdownMenuLabel className="font-normal">
+                  <div className="flex items-center gap-2 p-1 text-start text-sm">
+                    <UserAvatar user={user} />
+                  </div>
+                </DropdownMenuLabel>
+              </DropdownMenuGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuGroup className="flex flex-col gap-0.5">
+                <DropdownMenuItem
+                  nativeButton
+                  className="cursor-pointer w-full justify-baseline"
+                  render={
+                    <Button
+                      type="button"
+                      variant={activePage === "account" ? "default" : "ghost"}
+                      disabled={activePage === "account"}
+                      onClick={() => navigate("/account")}
+                    />
+                  }
+                >
+                  <BadgeCheckIcon aria-hidden="true" />
+                  Account
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  nativeButton
+                  className="cursor-pointer w-full justify-baseline"
+                  render={
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      onClick={() => navigate("/logout")}
+                    />
+                  }
+                >
+                  <LogOutIcon aria-hidden="true" />
+                  Log out
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </SidebarMenuItem>
+      )}
     </SidebarMenu>
   );
 }

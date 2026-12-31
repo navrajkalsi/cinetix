@@ -4,22 +4,22 @@ import Details from "./Details";
 
 export const route: RouteObject[] = [
   {
-    path: "/bookings/:id",
+    path: "bookings/:id",
     loader: loader,
     Component: Details,
   },
   {
-    path: "/movies/:id",
+    path: "movies/:id",
     loader: loader,
     Component: Details,
   },
   {
-    path: "/locations/:id",
+    path: "locations/:id",
     loader: loader,
     Component: Details,
   },
   {
-    path: "/formats/:id",
+    path: "formats/:id",
     loader: loader,
     Component: Details,
   },

@@ -6,18 +6,15 @@ import Header from "@/components/Header";
 import { FilterText } from "@/components/FilterText";
 
 export default function Grid() {
-  const { activePage, movies, locations, formats, filters }: OutletData =
-    useOutletContext();
+  const { activePage, filters, filtered }: OutletData = useOutletContext();
 
   return (
     <div className="size-full min-w-0 flex flex-col">
-      <Header>
-        {HeaderTitle(activePage, movies, locations, formats, filters)}
-      </Header>
+      <Header>{HeaderTitle(activePage, filters, filtered)}</Header>
 
       <div className="flex-1 min-h-0 overflow-y-auto grid grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] content-start gap-x-10 gap-y-12 p-8">
         {activePage === "movies" &&
-          movies.map((movie, i) => (
+          filtered.movies.map((movie, i) => (
             <ListItem key={i} title={movie.name} page={"/movies/" + movie.id}>
               <img
                 aria-hidden
@@ -27,7 +24,7 @@ export default function Grid() {
           ))}
 
         {activePage === "locations" &&
-          locations.map((location, i) => (
+          filtered.locations.map((location, i) => (
             <ListItem
               key={i}
               title={location.name}
@@ -42,7 +39,7 @@ export default function Grid() {
           ))}
 
         {activePage === "formats" &&
-          formats.map((format, i) => (
+          filtered.formats.map((format, i) => (
             <ListItem
               key={i}
               title={format.name}
@@ -55,7 +52,7 @@ export default function Grid() {
                   <img
                     key={i}
                     aria-hidden
-                    src={`${tag}.svg`}
+                    src={`/${tag}.svg`}
                     className="w-full max-h-1/4 p-8"
                   />
                 ))}
@@ -68,10 +65,8 @@ export default function Grid() {
 
 function HeaderTitle(
   activePage: OutletData["activePage"],
-  movies: OutletData["movies"],
-  locations: OutletData["locations"],
-  formats: OutletData["formats"],
   filters: FiltersFull,
+  filtered: OutletData["filtered"],
 ) {
   let particile;
   let list;
@@ -79,18 +74,18 @@ function HeaderTitle(
   switch (activePage) {
     case "movies":
       particile = "Seen";
-      list = movies;
+      list = filtered.movies;
       break;
     case "locations":
       particile = "Visited";
-      list = locations;
+      list = filtered.locations;
       break;
     case "formats":
       particile = "Experienced";
-      list = formats;
+      list = filtered.formats;
       break;
     default:
-      throw new Error("Invalid page for details");
+      throw new Error("Invalid page for grid.");
   }
 
   const multiple = list.length > 1;

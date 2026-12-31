@@ -3,7 +3,7 @@ import type { Booking, BookingCreate } from "./types";
 
 export const api = {
   getCreator: async (signal?: AbortSignal) =>
-    await fetchAPI<Booking[]>("/bookings/creator/", { signal }),
+    await fetchAPI<Booking[]>("/bookings/creator", { signal }),
   getUser: async (signal?: AbortSignal) =>
     await fetchAPI<Booking[]>("/bookings/", { signal }),
   add: async (booking: BookingCreate, signal?: AbortSignal) =>

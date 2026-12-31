@@ -29,7 +29,9 @@ export default function Create() {
   const mutation = useMutation({
     ...mutations.create,
     onSuccess: async (booking, _, __, context) => {
-      context.client.removeQueries({ queryKey: ["bookings"] });
+      context.client.removeQueries({
+        predicate: (q) => q.queryKey.includes("bookings"),
+      });
       navigate(`/bookings/${booking.id}`);
     },
     onError: (_e) => {
@@ -51,6 +53,9 @@ export default function Create() {
       time: model.time
         ? formatISO(model.time, { representation: "time" })
         : null,
+      movie_id: model.movie.id,
+      location_id: model.location.id,
+      format_id: model.format.id,
     } satisfies BookingCreate;
 
     setFormState({ status: "submitting", data: create });

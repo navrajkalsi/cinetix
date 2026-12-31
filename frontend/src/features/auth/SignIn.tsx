@@ -150,7 +150,7 @@ export default function SignIn() {
             </div>
 
             <FieldDescription className="text-center flex text-xs mb-2 mx-auto">
-              <Link to="/bookings/creator">
+              <Link to="/creator/bookings/">
                 Checkout the creator's collection.
               </Link>
             </FieldDescription>

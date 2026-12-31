@@ -77,3 +77,19 @@ export function initiales(user: User) {
 export function isCurrentYear(date: Date) {
   return date.getFullYear() === today.getFullYear();
 }
+
+export function findArray<T extends { id: number }>(
+  needle: number,
+  haystack: T[],
+) {
+  return haystack.find((x) => x.id === needle);
+}
+
+export function findArrayStrict<T extends { id: number }>(
+  needle: number,
+  haystack: T[],
+) {
+  const res = haystack.find((x) => x.id === needle);
+  if (res) return res;
+  throw Error("Inconsistent data. Logic Error.");
+}

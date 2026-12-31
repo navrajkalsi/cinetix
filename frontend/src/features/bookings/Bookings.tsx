@@ -9,13 +9,13 @@ import EmtpyBookings from "@/components/EmptyBookings";
 // The filtering is done in not done in the loader as we need access to parsed filters which the
 // sidebar parent layout provides via an OutletContext
 export default function Bookings() {
-  const { filters, bookings }: OutletData = useOutletContext();
+  const { filters, filtered }: OutletData = useOutletContext();
   const showUpcoming = !filters.year;
 
   return (
     <div className="size-full flex flex-col overflow-auto justify-center">
       <Header>
-        {bookings.length || "No"}
+        {filtered.bookings.length || "No"}
         {showUpcoming && " upcoming & recent bookings "}
         <FilterText
           filter="yearBooking"
@@ -29,8 +29,8 @@ export default function Bookings() {
         )}
       </Header>
 
-      {bookings.length ? (
-        <List bookings={bookings} showUpcoming={showUpcoming} />
+      {filtered.bookings.length ? (
+        <List bookings={filtered.bookings} showUpcoming={showUpcoming} />
       ) : (
         <EmtpyBookings filters={filters} activePage="bookings" />
       )}

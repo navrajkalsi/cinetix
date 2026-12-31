@@ -1,6 +1,7 @@
 import {
   createBrowserRouter,
   redirect,
+  type MiddlewareFunction,
   type RouteObject,
   type ShouldRevalidateFunctionArgs,
 } from "react-router";
@@ -15,11 +16,26 @@ import { route as GridRoutes } from "./features/grid/route.ts";
 import { route as DetailRoutes } from "./features/details/route.ts";
 import NavigateApp from "./NavigateApp.tsx";
 
+const creatorRedirect: MiddlewareFunction = ({ request }) => {
+  if (!router().state.initialized) return;
+
+  const prev = router().state.location.pathname;
+  const next = new URL(request.url).pathname;
+  if (
+    !prev.startsWith("/creator") ||
+    next.startsWith("/creator") ||
+    next.startsWith("/signin")
+  )
+    return;
+
+  throw redirect("/creator" + next);
+};
+
 // source: https://tanstack.com/query/v4/docs/framework/react/examples/react-router?path=examples%2Freact%2Freact-router%2Fsrc%2Froutes%2Froot.jsx&panel=code
 export const routes: RouteObject[] = [
   {
     path: "/",
-    // middleware: [timing],
+    middleware: [creatorRedirect],
     HydrateFallback: LoadScreen,
     Component: NavigateApp,
     shouldRevalidate: ({
@@ -42,6 +58,18 @@ export const routes: RouteObject[] = [
         ...GridRoutes,
         ...DetailRoutes,
       ]),
+      {
+        path: "creator",
+        children: [
+          {
+            index: true,
+            loader: () => {
+              throw redirect("/creator/bookings");
+            },
+          },
+          SidebarLayoutRoute([BookingsRoute, ...GridRoutes, ...DetailRoutes]),
+        ],
+      },
     ],
   },
 ];

@@ -69,7 +69,9 @@ export default function BookingForm({
     ...movieMutations.create,
     onSuccess: async (movie, _, __, context) => {
       setMovie(movie);
-      context.client.removeQueries({ queryKey: ["movies"] });
+      context.client.removeQueries({
+        predicate: (q) => q.queryKey.includes("movies"),
+      });
     },
     onError: (_e) =>
       showErrorToast("Failed to register the movie. Please try again."),
@@ -78,7 +80,9 @@ export default function BookingForm({
     ...locationMutations.create,
     onSuccess: async (location, _, __, context) => {
       setLocation(location);
-      context.client.removeQueries({ queryKey: ["locations"] });
+      context.client.removeQueries({
+        predicate: (q) => q.queryKey.includes("locations"),
+      });
     },
     onError: (_e) =>
       showErrorToast("Failed to register the location. Please try again."),
@@ -123,9 +127,6 @@ export default function BookingForm({
       time: formData.time ? parseTime(formData.time + ":00") : null,
       seats: formData.seats?.map((s) => s.value) ?? [],
       price: formData.price ?? null,
-      movie_id: movie.id,
-      location_id: location.id,
-      format_id: formData.format.id,
       movie,
       location,
       format: formData.format,

@@ -1,11 +1,11 @@
 from collections.abc import Sequence
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Query
 
 from api.dependencies import SessionDep
 from api.models.movies import MovieCreate, MovieRead
-from api.operations.movies import create_movie, movie_posters, read_movie, read_movies
+from api.operations.movies import create_movie, movie_posters, read_movies
 from tmdb.client import search_movie_matches
 
 router = APIRouter(
@@ -36,18 +36,6 @@ def get_posters(
     """Returns a list of at most `max_count` posters urls."""
 
     return movie_posters(max_count, session)
-
-
-@router.get("/{id}")
-def get_movie(id: int, session: SessionDep) -> MovieRead:
-    """Retrieves the movie with provided ID."""
-
-    movie = read_movie(id, session)
-
-    if movie is None:
-        raise HTTPException(404)
-
-    return movie
 
 
 @router.get("/")

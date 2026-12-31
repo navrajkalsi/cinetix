@@ -2,20 +2,12 @@ import { queryOptions } from "@tanstack/react-query";
 import { api } from "./api";
 
 export const queries = {
-  all: queryOptions({
-    queryKey: ["bookings", "all"] as const,
-    queryFn: ({ signal }) => api.getAll(signal),
+  creator: queryOptions({
+    queryKey: ["bookings", "creator"] as const,
+    queryFn: ({ signal }) => api.getCreator(signal),
   }),
-  one: (id: number) =>
-    queryOptions({
-      queryKey: ["bookings", id] as const,
-      queryFn: async ({ client }) => {
-        const list = await client.query(queries.all);
-        const ret = list.find((booking) => booking.id === id);
-        if (ret) return ret;
-        console.log("booking id not found");
-        throw Error("Not Found");
-      },
-      retry: false,
-    }),
+  user: queryOptions({
+    queryKey: ["bookings", "user"] as const,
+    queryFn: ({ signal }) => api.getUser(signal),
+  }),
 };

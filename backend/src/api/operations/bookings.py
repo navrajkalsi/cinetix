@@ -1,5 +1,4 @@
 from collections.abc import Sequence
-from datetime import date
 
 from sqlmodel import desc, select
 
@@ -11,49 +10,26 @@ from api.models.users import User
 from api.operations.formats import create_format
 from api.operations.locations import create_location
 from api.operations.movies import create_movie
+from api.seed.creator_seed_data import CREATOR_USER
 from maps.client import search_place
 from tmdb.client import search_movie
 
 
-def read_booking_years(user: User, session: SessionDep) -> Sequence[int]:
-    """Returns all the years that have a booking listed in them for the provided user."""
+def read_creator_bookings(
+    session: SessionDep,
+) -> Sequence[BookingRead]:
+    """Returns all the creator bookings, ordered by date of the booking."""
 
-    years = [booking.date.year for booking in read_bookings(user, session)]
-    return list(set(years))
-
-
-def read_booking(id: int, user: User, session: SessionDep) -> BookingRead | None:
-    """Returns the booking with the provided `id`, if found and if the `user_id` matches the supplied user."""
-
-    booking = session.get(Booking, id)
-    if booking is None or booking.user_id != user.id:
-        return None
-
-    return BookingRead.model_validate(booking)
+    return read_bookings(CREATOR_USER, session)
 
 
 def read_bookings(
     user: User,
     session: SessionDep,
-    year: int | None = None,
 ) -> Sequence[BookingRead]:
-    """Returns all the bookings for a user from the supplied year.
-
-    Args:
-        year: Year the returned bookings should be from.
-            If no `year` is provided, bookings from all years are returned.
-
-    Returns:
-        A sequence of bookings ordered by the date of the booking.
-    """
+    """Returns all the bookings for a user from all years, ordered by date of the booking."""
 
     statement = select(Booking).where(Booking.user_id == user.id)
-
-    if year:
-        statement = statement.where(
-            Booking.date >= date(year, 1, 1),
-            Booking.date < date(year + 1, 1, 1),
-        )
 
     # order
     bookings = session.execute(statement.order_by(desc(Booking.date))).all()
@@ -71,7 +47,6 @@ def create_booking(
     booking = Booking(
         id=None,
         user_id=user.id,
-        external_id=model.external_id,
         date=model.date,
         time=model.time,
         seats=model.seats,
@@ -79,7 +54,6 @@ def create_booking(
         movie_id=model.movie_id,
         location_id=model.location_id,
         format_id=model.format_id,
-        source=model.source,
     )
 
     session.add(booking)
@@ -193,12 +167,10 @@ def seed_booking(
         format_id = format.id
 
     booking = BookingCreate(
-        external_id=model.external_id,
         date=model.date,
         time=model.time,
         seats=model.seats,
         price=model.price,
-        source="manual",
         movie_id=movie_id,
         location_id=location_id,
         format_id=format_id,

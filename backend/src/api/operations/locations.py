@@ -6,12 +6,6 @@ from api.dependencies import SessionDep
 from api.models.locations import Location, LocationCreate, LocationRead
 
 
-def read_location(id: int, session: SessionDep) -> LocationRead | None:
-    """Returns the location with the provided `id`, if found."""
-
-    return LocationRead.model_validate(session.get(Location, id))
-
-
 def read_locations(session: SessionDep) -> Sequence[LocationRead]:
     """Returns the list of all the formats in the database."""
 

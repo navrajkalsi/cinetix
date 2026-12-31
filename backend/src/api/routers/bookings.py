@@ -1,15 +1,13 @@
 from collections.abc import Sequence
-from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, HTTPException
 
 from api.dependencies import SessionDep
 from api.models.bookings import BookingCreate, BookingRead
 from api.operations.bookings import (
     create_booking,
-    read_booking,
-    read_booking_years,
     read_bookings,
+    read_creator_bookings,
     remove_booking,
 )
 from api.operations.users import CurrentUser
@@ -20,39 +18,21 @@ router = APIRouter(
 )
 
 
-@router.get("/years")
-def get_booking_years(user: CurrentUser, session: SessionDep) -> Sequence[int]:
-    """Returns all the years that have a booking listed in them."""
+@router.get("/creator")
+def get_creator_bookings(session: SessionDep) -> Sequence[BookingRead]:
+    """Returns all the bookings of the creator."""
 
-    return read_booking_years(user, session)
-
-
-@router.get("/{id}")
-def get_booking(id: int, user: CurrentUser, session: SessionDep) -> BookingRead:
-    """Retrieves the booking with provided ID."""
-
-    booking = read_booking(id, user, session)
-
-    if booking is None:
-        raise HTTPException(404)
-
-    return booking
+    return read_creator_bookings(session)
 
 
 @router.get("/")
 def get_bookings(
-    session: SessionDep,
     user: CurrentUser,
-    year: Annotated[
-        int | None,
-        Query(
-            description="Year the returned booking should be from. If no provided, bookings from all the years are returned."
-        ),
-    ] = None,
+    session: SessionDep,
 ) -> Sequence[BookingRead]:
-    """Returns the list of all bookings in the database from the provided year."""
+    """Returns the list of all bookings in the database from all years."""
 
-    return read_bookings(user, session, year)
+    return read_bookings(user, session)
 
 
 @router.post("/")

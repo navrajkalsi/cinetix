@@ -44,7 +44,6 @@ def transaction_to_booking_create(
     assert m.id and l.id and f.id
 
     return BookingCreate(
-        external_id=t.id,
         date=t.datetime.date(),
         time=t.datetime.time(),
         seats=t.seats,
@@ -52,5 +51,4 @@ def transaction_to_booking_create(
         movie_id=m.id,
         location_id=l.id,
         format_id=f.id,
-        source="auto",
     )

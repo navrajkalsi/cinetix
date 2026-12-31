@@ -9,12 +9,6 @@ from api.models.movies import Movie, MovieCreate, MovieRead
 from tmdb.client import details_movie
 
 
-def read_movie(id: int, session: SessionDep) -> MovieRead | None:
-    """Returns the movie with the provided `id`, if found."""
-
-    return MovieRead.model_validate(session.get(Movie, id))
-
-
 def read_movies(session: SessionDep) -> Sequence[MovieRead]:
     """Returns the list of all the movies in the database."""
 

@@ -1,11 +1,11 @@
 from collections.abc import Sequence
 from typing import Annotated
 
-from fastapi import APIRouter, HTTPException, Query
+from fastapi import APIRouter, Query
 
 from api.dependencies import SessionDep
 from api.models.locations import LocationCreate, LocationRead
-from api.operations.locations import create_location, read_location, read_locations
+from api.operations.locations import create_location, read_locations
 from maps.client import search_place_matches
 
 router = APIRouter(
@@ -26,18 +26,6 @@ def get_location_matches(
     """
 
     return search_place_matches(search_term)
-
-
-@router.get("/{id}")
-def get_location(id: int, session: SessionDep) -> LocationRead:
-    """Retrieves the location with provided ID."""
-
-    location = read_location(id, session)
-
-    if location is None:
-        raise HTTPException(404)
-
-    return location
 
 
 @router.get("/")

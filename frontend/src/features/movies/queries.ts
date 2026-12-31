@@ -7,18 +7,6 @@ export const queries = {
     queryKey: ["movies", "all"] as const,
     queryFn: ({ signal }) => api.getAll(signal),
   }),
-  one: (id: number) =>
-    queryOptions({
-      queryKey: ["movies", id] as const,
-      queryFn: async ({ client }) => {
-        const list = await client.query(queries.all);
-        const ret = list.find((movie) => movie.id === id);
-        if (ret) return ret;
-        console.log("movie id not found");
-        throw Error("Not Found");
-      },
-      retry: false,
-    }),
   search: (query: string) =>
     queryOptions({
       queryKey: ["movies", "search", query] as const,

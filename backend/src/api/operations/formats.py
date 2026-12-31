@@ -6,12 +6,6 @@ from api.dependencies import SessionDep
 from api.models.formats import Format, FormatRead, Formats
 
 
-def read_format(id: int, session: SessionDep) -> FormatRead | None:
-    """Returns the format with the provided `id`, if found."""
-
-    return FormatRead.model_validate(session.get(Format, id))
-
-
 def read_formats(session: SessionDep) -> Sequence[FormatRead]:
     """Returns the list of all the formats in the database."""
 

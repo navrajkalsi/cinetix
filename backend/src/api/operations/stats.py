@@ -9,6 +9,13 @@ from api.models.bookings import Booking
 from api.models.movies import Movie
 from api.models.stats import Stats, StatsBase
 from api.models.users import User
+from api.seed.creator_seed_data import CREATOR_USER
+
+
+def generate_creator_stats(year: int | None, session: SessionDep) -> Stats:
+    """Returns the creator user statistics for the provided year or all time."""
+
+    return generate_stats(year, CREATOR_USER, session)
 
 
 def generate_stats(year: int | None, user: User, session: SessionDep) -> Stats:

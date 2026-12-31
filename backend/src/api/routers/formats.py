@@ -1,27 +1,15 @@
 from collections.abc import Sequence
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter
 
 from api.dependencies import SessionDep
 from api.models.formats import FormatRead
-from api.operations.formats import read_format, read_formats
+from api.operations.formats import read_formats
 
 router = APIRouter(
     prefix="/formats",
     tags=["formats"],
 )
-
-
-@router.get("/{id}")
-def get_format(id: int, session: SessionDep) -> FormatRead:
-    """Retrieves the format with provided ID."""
-
-    format = read_format(id, session)
-
-    if format is None:
-        raise HTTPException(404)
-
-    return format
 
 
 @router.get("/")

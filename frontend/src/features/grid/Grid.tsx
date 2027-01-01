@@ -10,7 +10,7 @@ export default function Grid() {
 
   return (
     <div className="size-full min-w-0 flex flex-col">
-      <Header>{HeaderTitle(activePage, filters, filtered)}</Header>
+      <Header shadow>{HeaderTitle(activePage, filters, filtered)}</Header>
 
       <div className="flex-1 min-h-0 overflow-y-auto grid grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] content-start gap-x-10 gap-y-12 p-8">
         {activePage === "movies" &&

@@ -22,7 +22,7 @@ import { Link, useNavigate } from "react-router";
 import { Separator } from "@/components/ui/separator";
 import { useGoogleLogin } from "@react-oauth/google";
 import { useState } from "react";
-import { showErrorToast } from "@/utils";
+import { showErrorToast, showUserToast } from "@/utils";
 import LoadScreen from "@/components/LoadScreen";
 import { api } from "./api";
 
@@ -60,7 +60,8 @@ export default function SignIn() {
     ux_mode: "popup",
     onSuccess: async (res) => {
       try {
-        await api.authGoogle(res.code);
+        const user = await api.authGoogle(res.code);
+        showUserToast(user.first_name + " " + user.last_name);
         navigate("/bookings", { replace: true });
         setGoogleBusy(false);
       } catch {

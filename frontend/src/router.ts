@@ -15,6 +15,7 @@ import { route as AccountRoute } from "./features/account/route.ts";
 import { route as GridRoutes } from "./features/grid/route.ts";
 import { route as DetailRoutes } from "./features/details/route.ts";
 import NavigateApp from "./NavigateApp.tsx";
+import { showCreatorToast } from "./utils.ts";
 
 const creatorRedirect: MiddlewareFunction = ({ request }) => {
   if (!router().state.initialized) return;
@@ -31,11 +32,20 @@ const creatorRedirect: MiddlewareFunction = ({ request }) => {
   throw redirect("/creator" + next);
 };
 
+const creatorToast: MiddlewareFunction = ({ request }) => {
+  if (!router().state.initialized) return;
+
+  const prev = router().state.location.pathname;
+  const next = new URL(request.url).pathname;
+  if (prev.startsWith("/signin") && next.startsWith("/creator"))
+    showCreatorToast();
+};
+
 // source: https://tanstack.com/query/v4/docs/framework/react/examples/react-router?path=examples%2Freact%2Freact-router%2Fsrc%2Froutes%2Froot.jsx&panel=code
 export const routes: RouteObject[] = [
   {
     path: "/",
-    middleware: [creatorRedirect],
+    middleware: [creatorRedirect, creatorToast],
     HydrateFallback: LoadScreen,
     Component: NavigateApp,
     shouldRevalidate: ({

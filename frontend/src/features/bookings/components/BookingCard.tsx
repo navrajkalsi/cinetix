@@ -46,7 +46,7 @@ export default function BookingCard({
         hoverScale && "hover:scale-105",
         shadow && "shadow-booking-card",
         ringGlow &&
-        "border-muted-foreground/50 border-0 outline-5 outline-foreground/50 outline-offset-5",
+        "border-muted-foreground/50 border-0 outline-5 outline-foreground/50 outline-offset-5 shadow-booking-card-light",
         visit &&
         "cursor-pointer focus-visible:ring-4 focus-visible:ring-accent",
         className,

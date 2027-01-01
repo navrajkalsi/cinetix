@@ -42,7 +42,10 @@ def auth_google(model: AuthCode, response: Response, session: SessionDep) -> Use
     create_session(user, response, session)
 
     return UserRead(
-        first_name=user.first_name, last_name=user.last_name, email=user.email
+        first_name=user.first_name,
+        last_name=user.last_name,
+        email=user.email,
+        profile_picture=user.profile_picture,
     )
 
 
@@ -62,5 +65,8 @@ def logout(
 @router.get("/me")
 def active_user(user: CurrentUser) -> UserRead:
     return UserRead(
-        first_name=user.first_name, last_name=user.last_name, email=user.email
+        first_name=user.first_name,
+        last_name=user.last_name,
+        email=user.email,
+        profile_picture=user.profile_picture,
     )

@@ -4,28 +4,28 @@ import type { BookingFull } from "../bookings/types";
 import { findArrayStrict } from "@/utils";
 
 export function getPageData(id: number, outletData: OutletData) {
-  const filtered = outletData.filtered;
+  const unfiltered = outletData.unfiltered;
 
   switch (outletData.activePage) {
     case "bookings":
       return {
         page: "bookings",
-        data: findArrayStrict(id, filtered.bookings),
+        data: findArrayStrict(id, unfiltered.bookings),
       } satisfies PageData;
     case "movies":
       return {
         page: "movies",
-        data: findArrayStrict(id, filtered.movies),
+        data: findArrayStrict(id, unfiltered.movies),
       } satisfies PageData;
     case "locations":
       return {
         page: "locations",
-        data: findArrayStrict(id, filtered.locations),
+        data: findArrayStrict(id, unfiltered.locations),
       } satisfies PageData;
     case "formats":
       return {
         page: "formats",
-        data: findArrayStrict(id, filtered.formats),
+        data: findArrayStrict(id, unfiltered.formats),
       } satisfies PageData;
   }
   throw new Error(

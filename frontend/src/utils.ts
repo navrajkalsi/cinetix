@@ -26,6 +26,16 @@ export function showLogoutToast() {
   });
 }
 
+export function showCreatorToast() {
+  toast.add({
+    id: "creator",
+    title: "Browsing as the creator",
+    description: "You are now exploring my movie journey",
+    type: "success",
+    priority: "high",
+  });
+}
+
 export function parseDate(date: string) {
   return parseISO(date);
 }

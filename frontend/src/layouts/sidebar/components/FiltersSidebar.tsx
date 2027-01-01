@@ -19,7 +19,6 @@ import {
   LogOutIcon,
   PlusIcon,
   SidebarIcon,
-  UserIcon,
 } from "lucide-react";
 import { useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
@@ -94,7 +93,15 @@ export default function FiltersSidebar({
         </SidebarContent>
 
         <SidebarFooter>
-          {footer(navigate, activePage, filters, user, isMobile, setStatsOpen)}
+          {footer(
+            navigate,
+            activePage,
+            filters,
+            user,
+            isMobile,
+            statsOpen,
+            setStatsOpen,
+          )}
         </SidebarFooter>
         <SidebarRail />
       </Sidebar>
@@ -260,6 +267,7 @@ function footer(
   filters: FiltersFull,
   user: User | null,
   isMobile: boolean,
+  statsOpen: boolean,
   setStatsOpen: (open: boolean) => void,
 ) {
   return (
@@ -269,6 +277,7 @@ function footer(
           <SidebarMenuButton
             tooltip={`Stats for ${filters.year ?? "all years"}`}
             onClick={() => setStatsOpen(true)}
+            isActive={statsOpen}
           >
             <ChartSplineIcon />
             <span>Stats</span>
@@ -288,16 +297,12 @@ function footer(
           </SidebarMenuButton>
         ) : (
           <SidebarMenuButton
-            tooltip="Create your account."
+            tooltip="Create your account"
             onClick={() => navigate("/signin")}
+            className="group-data-[collapsible=icon]:ring-0 ring-accent ring-2"
+            size="lg"
           >
-            <UserIcon />
-            <div className="grid flex-1 text-start text-sm leading-tight">
-              <span className="truncate font-medium">Create your account.</span>
-              <span className="truncate text-xs">
-                and start logging your movies.
-              </span>
-            </div>
+            <UserAvatar user={null} />
           </SidebarMenuButton>
         )}
       </SidebarMenuItem>

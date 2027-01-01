@@ -37,7 +37,6 @@ export default function App() {
         >
           <Toaster />
           <QueryApp />
-          <ReactQueryDevtools initialIsOpen={false} />
         </PersistQueryClientProvider>
       </TooltipProvider>
     </GoogleOAuthProvider>

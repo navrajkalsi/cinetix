@@ -1,9 +1,28 @@
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, EmailStr, Field
 from sqlmodel import Field as SQLField
 from sqlmodel import SQLModel
+
+
+class Email(BaseModel):
+    email: Annotated[EmailStr, Field(description="Email of the user.")]
+
+
+class EmailExists(Email):
+    exists: Literal[False] | tuple[str, str] = Field(
+        description="User first and last names if the email is found."
+    )
+
+
+class RequestOTP(Email):
+    first_name: str = Field(min_length=1)
+    last_name: str = Field(min_length=1)
+
+
+class VerifyOTP(RequestOTP):
+    otp: str = Field(pattern=r"^\d{6}$", description="6 digit OTP.")
 
 
 class AuthCode(BaseModel):

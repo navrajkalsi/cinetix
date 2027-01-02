@@ -1,5 +1,6 @@
-from typing import override
+from typing import Annotated, override
 
+from pydantic import EmailStr
 from sqlmodel import Field, SQLModel
 
 
@@ -8,7 +9,7 @@ class UserRead(SQLModel):
 
     first_name: str = Field(min_length=1)
     last_name: str = Field(min_length=1)
-    email: str | None = Field(default=None, unique=True, index=True)
+    email: Annotated[EmailStr | None, Field(default=None, unique=True, index=True)]
     profile_picture: str | None = Field(default=None)
 
 

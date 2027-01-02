@@ -1,24 +1,57 @@
 import hashlib
 import secrets
 from datetime import UTC, datetime, timedelta
+from math import floor
+from random import random
 from typing import Annotated
 
 import requests
+import resend
 from fastapi import Cookie, Depends, HTTPException, Response
 from google.auth.transport.requests import Request
 from google.oauth2 import id_token
+from resend.exceptions import ResendError
 
 from api.dependencies import SessionDep
-from api.models.auth import AuthSession, GoogleIDToken, GoogleTokens
+from api.models.auth import AuthSession, GoogleIDToken, GoogleTokens, RequestOTP
 from api.models.users import User
 from config import config
 
 COOKIE_KEY = "session"
 SESSION_TTL = timedelta(days=30)
+DIGITS = "0123456789"
+resend.api_key = config.resend_api_key
 
 
 def hash_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
+
+
+def get_otp() -> int:
+    """Generates a random 6 digit OTP."""
+
+    otp = ""
+    for _ in range(6):
+        otp += DIGITS[floor(random() * 10)]
+    return int(otp)
+
+
+def send_otp(model: RequestOTP, otp: int):
+    params: resend.Emails.SendParams = {
+        "from": "Cinetix <hello@cinetix.app>",
+        "to": model.email,
+        "template": {
+            "id": "cinetix",
+            "variables": {"first_name": model.first_name, "otp": otp},
+        },
+    }
+
+    try:
+        email = resend.Emails.send(params)
+        print(email)
+    except ResendError as error:
+        print(error)
+        raise HTTPException(500, "Failed to send email")
 
 
 def create_session(user: User, response: Response, session: SessionDep):

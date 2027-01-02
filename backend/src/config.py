@@ -30,6 +30,7 @@ class Config(BaseSettings):
     )
     google_client_id: str = Field(description="Google OAuth Client ID")
     google_client_secret: str = Field(description="Google OAuth Client Secret")
+    resend_api_key: str = Field(description="Resend API key")
 
     # make all attributes immutable
     # also reads vars from '.env', prioritizing env vars

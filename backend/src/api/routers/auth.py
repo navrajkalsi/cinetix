@@ -1,20 +1,39 @@
 from fastapi import APIRouter, Response
 
 from api.dependencies import SessionDep
-from api.models.auth import AuthCode
+from api.models.auth import AuthCode, Email, EmailExists, RequestOTP
 from api.models.users import UserCreate, UserRead
 from api.operations.auth import (
     COOKIE_KEY,
     CurrentSession,
     create_session,
     exchange_google,
+    get_otp,
+    send_otp,
 )
-from api.operations.users import CurrentUser, create_user
+from api.operations.users import CurrentUser, create_user, user_email
 
 router = APIRouter(
     prefix="/auth",
     tags=["auth"],
 )
+
+
+@router.post("/email/exists")
+def email_exists(model: Email, session: SessionDep) -> EmailExists:
+    """Checks if the email is already linked to a user."""
+
+    user = user_email(model, session)
+    if user is None:
+        return EmailExists(email=model.email, exists=False)
+    return EmailExists(email=model.email, exists=(user.first_name, user.last_name))
+
+
+@router.post("/email/request")
+def request_otp(model: RequestOTP):
+    """Sends a new random OTP on user's email."""
+
+    send_otp(model, get_otp())
 
 
 @router.post("/google", responses={400: {"description": "Invalid Authorization Code"}})

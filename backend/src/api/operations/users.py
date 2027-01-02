@@ -4,8 +4,16 @@ from fastapi import Depends, HTTPException
 from sqlmodel import select
 
 from api.dependencies import SessionDep
+from api.models.auth import Email
 from api.models.users import User, UserCreate
 from api.operations.auth import CurrentSession
+
+
+def user_email(email: Email, session: SessionDep) -> User | None:
+    """Checks if the email exists for a user."""
+
+    user = session.execute(select(User).where(User.email == email.email)).first()
+    return None if user is None else user.tuple()[0]
 
 
 def read_current_user(auth_session: CurrentSession, session: SessionDep) -> User:

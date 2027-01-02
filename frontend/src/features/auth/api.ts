@@ -1,7 +1,12 @@
 import fetchAPI from "@/lib/api";
-import type { User } from "./types";
+import type { EmailExists, User } from "./types";
 
 export const api = {
+  emailExists: async (email: string) =>
+    await fetchAPI<EmailExists>("/auth/email/exists", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
   authGoogle: async (code: string) =>
     await fetchAPI<User>("/auth/google", {
       method: "POST",
